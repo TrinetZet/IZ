@@ -1,0 +1,3710 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IZSOC — Общая диагностика зрелости ИБ</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+  * {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+ 
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', system-ui, sans-serif;
+  background: linear-gradient(135deg, #0a0118 0%, #1a0a2e 50%, #2d1b4e 100%);
+  color: #e5e7eb; 
+  line-height: 1.6;
+  min-height: 100vh; 
+  overflow-x: hidden;
+}
+
+.wrapper {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 24px;
+  position: relative;
+}
+
+.glass-background {
+  background: rgba(15, 10, 30, 0.85);
+  backdrop-filter: blur(20px);
+  border-radius: 24px;
+  border: 1px solid rgba(168, 85, 247, 0.2);
+  box-shadow: 0 20px 60px rgba(139, 92, 246, 0.15);
+  padding: 32px;
+  position: relative;
+  overflow: hidden;
+}
+
+.glass-background::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(168, 85, 247, 0.5), transparent);
+}
+
+.main-white-box {
+  background: linear-gradient(135deg, rgba(30, 20, 50, 0.95) 0%, rgba(20, 15, 40, 0.95) 100%);
+  border-radius: 20px;
+  padding: 40px;
+  border: 1px solid rgba(168, 85, 247, 0.15);
+}
+
+.content {
+  position: relative;
+}
+
+.logo-top-right {
+  position: absolute;
+  top: -16px;
+  right: -16px;
+  z-index: 10;
+  opacity: 0.9;
+  transition: all 0.3s ease;
+}
+
+.logo-top-right:hover {
+  opacity: 1;
+  transform: scale(1.05);
+}
+
+.logo-top-right img {
+  max-width: 70px;
+  height: auto;
+  filter: drop-shadow(0 4px 12px rgba(168, 85, 247, 0.3));
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+h1 {
+  font-size: 42px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #ffffff 0%, #ffffff 50%, #e879f9 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 16px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  font-size: 28px;
+  font-weight: 600;
+  color: #ffffff; 
+  margin-top: 32px;
+  margin-bottom: 16px;
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  font-size: 20px;
+  font-weight: 600;
+  color: #ffffff;
+  margin-top: 24px;
+  margin-bottom: 12px;
+}
+
+h4 {
+  font-size: 16px;
+  font-weight: 500;
+  color: #9ca3af;
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+
+p {
+  color: #d1d5db;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background: rgba(168, 85, 247, 0.1);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 12px;
+  color: #c084fc !important;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  margin-bottom: 24px;
+}
+
+.back-button:hover {
+  background: rgba(168, 85, 247, 0.2);
+  border-color: #a855f7;
+  transform: translateX(-4px);
+  box-shadow: 0 4px 16px rgba(168, 85, 247, 0.3);
+}
+
+.label {
+    display: block;
+    font-size: 16px;
+    font-weight: 600;
+    color: #e5e7eb;
+    margin-bottom: 8px;
+    margin-top: 20px;
+    text-align: center; 
+}
+
+input[type="text"] {
+  width: 100%;
+  max-width: 600px;
+  padding: 14px 18px;
+  background: rgba(30, 20, 50, 0.6);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 12px;
+  color: #e5e7eb;
+  font-size: 15px;
+  transition: all 0.3s ease;
+  outline: none;
+}
+
+input[type="text"]:focus {
+  border-color: #a855f7;
+  background: rgba(30, 20, 50, 0.8);
+  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.15);
+}
+
+input[type="text"]::placeholder {
+  color: #6b7280;
+}
+
+.checkbox-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.checkbox-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 16px 20px;
+  background: rgba(30, 20, 50, 0.5);
+  border: 2px solid rgba(168, 85, 247, 0.2);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.checkbox-card:hover {
+  background: rgba(168, 85, 247, 0.1);
+  border-color: #a855f7;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(168, 85, 247, 0.2);
+}
+
+.checkbox-card input[type="checkbox"] {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.checkbox-card input[type="checkbox"]:checked + span {
+  color: #a855f7;
+  font-weight: 600;
+}
+
+.checkbox-card input[type="checkbox"]:checked ~ * {
+  color: #a855f7;
+}
+
+.checkbox-card input[type="checkbox"]:checked {
+  & ~ .checkbox-card {
+    background: rgba(168, 85, 247, 0.15);
+    border-color: #a855f7;
+    box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.1);
+  }
+}
+
+.checkbox-card span {
+  color: #e5e7eb;
+  font-size: 15px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.checkbox-card::before {
+  content: '';
+  position: absolute;
+  left: 16px;
+  width: 20px;
+  height: 20px;
+  border: 2px solid rgba(168, 85, 247, 0.4);
+  border-radius: 6px;
+  background: rgba(30, 20, 50, 0.8);
+  transition: all 0.3s ease;
+}
+
+.checkbox-card input[type="checkbox"]:checked::before,
+.checkbox-card:has(input[type="checkbox"]:checked)::before {
+  background: linear-gradient(135deg, #a855f7, #c084fc);
+  border-color: #a855f7;
+}
+
+.checkbox-card:has(input[type="checkbox"]:checked)::after {
+  content: '✓';
+  position: absolute;
+  left: 22px;
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.checkbox-card span {
+  margin-left: 32px;
+}
+
+.priority-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.priority-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px;
+  background: rgba(30, 20, 50, 0.5);
+  border: 1px solid rgba(168, 85, 247, 0.2);
+  border-radius: 12px;
+  transition: all 0.3s ease;
+}
+
+.priority-row:hover {
+  background: rgba(168, 85, 247, 0.08);
+  border-color: rgba(168, 85, 247, 0.4);
+}
+
+.block-label {
+  font-size: 15px;
+  font-weight: 500;
+  color: #e5e7eb;
+}
+
+select {
+  width: 100%;
+  padding: 12px 16px;
+  background: rgba(30, 20, 50, 0.7);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 10px;
+  color: #e5e7eb;
+  font-size: 14px;
+  cursor: pointer;
+  outline: none;
+  transition: all 0.3s ease;
+}
+
+select:hover {
+  border-color: #a855f7;
+}
+
+select:focus {
+  border-color: #a855f7;
+  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.15);
+}
+
+select option {
+  background: #1a0a2e;
+  color: #e5e7eb;
+  padding: 12px;
+}
+
+.btn {
+  padding: 14px 32px;
+  background: linear-gradient(135deg, #a855f7 0%, #8b5cf6 100%);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 16px rgba(168, 85, 247, 0.3);
+  letter-spacing: 0.01em;
+}
+
+.btn:hover {
+  background: linear-gradient(135deg, #9333ea 0%, #7c3aed 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(168, 85, 247, 0.4);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.btn-secondary {
+  background: rgba(168, 85, 247, 0.15);
+  border: 1px solid rgba(168, 85, 247, 0.4);
+  color: #c084fc;
+  box-shadow: none;
+}
+
+.btn-secondary:hover {
+  background: rgba(168, 85, 247, 0.25);
+  border-color: #a855f7;
+}
+
+.btn-green {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.3);
+}
+
+.btn-green:hover {
+  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.4);
+}
+
+.btn-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.btn-row-between {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 32px;
+  flex-wrap: wrap;
+}
+
+.progress-bar {
+  width: 100%;
+  height: 8px;
+  background: rgba(30, 20, 50, 0.8);
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 32px;
+  border: 1px solid rgba(168, 85, 247, 0.2);
+}
+
+.progress-bar-inner {
+  height: 100%;
+  background: linear-gradient(90deg, #a855f7 0%, #c084fc 50%, #e879f9 100%);
+  border-radius: 20px;
+  transition: width 0.5s ease;
+  box-shadow: 0 0 16px rgba(168, 85, 247, 0.6);
+}
+
+#question-status {
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: #c084fc;
+  margin-bottom: 12px;
+  letter-spacing: 0.05em;
+}
+
+.question-title {
+  font-size: 22px;
+  font-weight: 600;
+  color: #e5e7eb;
+  margin-bottom: 28px;
+  line-height: 1.5;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.option-card {
+  padding: 18px 24px;
+  background: rgba(30, 20, 50, 0.5);
+  border: 2px solid rgba(168, 85, 247, 0.2);
+  border-radius: 12px;
+  color: #e5e7eb;
+  font-size: 15px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.option-card:hover {
+  background: rgba(168, 85, 247, 0.1);
+  border-color: #a855f7;
+  transform: translateX(4px);
+  box-shadow: 0 4px 16px rgba(168, 85, 247, 0.2);
+}
+
+.option-card.selected {
+  background: rgba(168, 85, 247, 0.2);
+  border-color: #a855f7;
+  color: #c084fc;
+  font-weight: 600;
+  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.1);
+}
+
+.maturity-summary-row {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.maturity-box {
+  flex: 1;
+  min-width: 240px;
+  padding: 28px;
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.2) 0%, rgba(139, 92, 246, 0.15) 100%);
+  border: 1px solid rgba(168, 85, 247, 0.4);
+  border-radius: 16px;
+  text-align: center;
+  box-shadow: 0 8px 32px rgba(168, 85, 247, 0.2);
+  transition: all 0.3s ease;
+}
+
+.maturity-box:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(168, 85, 247, 0.3);
+}
+
+.maturity-box .percent,
+.maturity-box > div > div:first-child {
+  font-size: 48px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #a855f7, #e879f9);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: #ffffff;
+  background-clip: text;
+  margin-bottom: 8px;
+  line-height: 1;
+  text-align: center;
+}
+
+.maturity-box .label,
+.maturity-box > div > div:last-child {
+  font-size: 14px;
+  font-weight: 500;
+  color: #ffffff; 
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  text-align: center;
+}
+
+.maturity-graph-row {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.block-box {
+  background: rgba(30, 20, 50, 0.6);
+  border: 1px solid rgba(168, 85, 247, 0.2);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.chart-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #ffffff;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.success-box {
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.15) 0%, rgba(139, 92, 246, 0.1) 100%);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 16px;
+  padding: 28px;
+  text-align: center;
+  box-shadow: 0 8px 32px rgba(168, 85, 247, 0.2);
+}
+
+.risk-box {
+  padding: 16px;
+  border-radius: 12px;
+  text-align: center;
+  border: 1px solid;
+  transition: all 0.3s ease;
+}
+
+.risk-box:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.risk-low {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(16, 185, 129, 0.1));
+  border-color: rgba(16, 185, 129, 0.4);
+  color: #6ee7b7;
+}
+
+.risk-medium {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(245, 158, 11, 0.1));
+  border-color: rgba(245, 158, 11, 0.4);
+  color: #fbbf24;
+}
+
+.risk-high {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(239, 68, 68, 0.1));
+  border-color: rgba(239, 68, 68, 0.4);
+  color: #f87171;
+}
+
+.collapsible-box {
+  margin-bottom: 20px;
+}
+
+.collapsible-header {
+  padding: 18px 24px;
+  background: rgba(30, 20, 50, 0.6);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 18px;
+  font-weight: 600;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: all 0.3s ease;
+}
+
+.collapsible-header:hover {
+  background: rgba(168, 85, 247, 0.15);
+  border-color: #a855f7;  
+  box-shadow: 0 4px 16px rgba(168, 85, 247, 0.2);
+}
+
+.collapsible-header .triangle {
+  font-size: 14px;
+  transition: transform 0.4s ease;
+  color: #a855f7;
+}
+
+.collapsible-content {
+  padding: 20px;
+  border: 1px solid rgba(168, 85, 247, 0.2);
+  border-top: none;
+  border-radius: 0 0 12px 12px;
+  background: rgba(20, 15, 35, 0.8);
+}
+
+.white-box {
+  background: rgba(30, 20, 50, 0.5);
+  border: 1px solid rgba(168, 85, 247, 0.2);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 16px;
+  transition: all 0.3s ease;
+}
+
+.white-box:hover {
+  background: rgba(168, 85, 247, 0.08);
+  border-color: rgba(168, 85, 247, 0.4);
+  transform: translateX(4px);
+}
+
+.individual-risk-card {
+  line-height: 1.7;
+}
+
+.individual-risk-card strong {
+  color: #ffffff;
+}
+
+.recommendation-text {
+  color: #d1d5db;
+  font-size: 14px;
+}
+
+.effect-container {
+  margin-top: 12px;
+  padding: 12px;
+  background: rgba(168, 85, 247, 0.05);
+  border-left: 3px solid #a855f7;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #e5e7eb;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+}
+
+table th,
+table td {
+  border: 1px solid rgba(168, 85, 247, 0.2);
+  padding: 12px;
+  text-align: center;
+  font-size: 13px;
+}
+
+table th {
+  background: rgba(168, 85, 247, 0.2);
+  color: #c084fc;
+  font-weight: 600;
+}
+
+table td {
+  background: rgba(30, 20, 50, 0.6);
+  color: #e5e7eb;
+}
+
+.fade-in-block {
+  animation: fadeInBlock 0.6s ease;
+}
+
+@keyframes fadeInBlock {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-in-question {
+  animation: fadeInQuestion 0.5s ease;
+}
+
+@keyframes fadeInQuestion {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.no-animation {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (max-width: 768px) {
+  .wrapper {
+    padding: 16px;
+  }
+
+  .glass-background {
+    padding: 20px;
+    border-radius: 16px;
+  }
+
+  .main-white-box {
+    padding: 24px;
+  }
+
+  h1 {
+    font-size: 32px;
+  }
+
+  h2 {
+    font-size: 24px;
+  }
+
+  .checkbox-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .btn-row-between {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .maturity-summary-row {
+    flex-direction: column;
+  }
+
+  .maturity-graph-row {
+    flex-direction: column;
+  }
+
+  .logo-top-right {
+    position: static;
+    margin-bottom: 16px;
+    text-align: center;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(30, 20, 50, 0.5);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #a855f7, #c084fc);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, #9333ea, #a855f7);
+}
+
+#chartjs-security-tooltip {
+    background: rgba(17, 24, 39, 0.95); 
+
+    color: #e5e7eb; 
+    
+    border-radius: 8px; 
+    padding: 12px 15px; 
+    
+    border: 1px solid #a855f7; 
+    
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    
+    max-width: 450px; 
+    min-width: 250px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+    font-size: 14px;
+}
+#general-individual-recommendations-content {
+    display: grid; 
+
+    grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); 
+    
+    gap: 20px; 
+
+    align-items: stretch;
+}
+.white-box {
+
+    margin-bottom: 0 !important; 
+
+}
+.action-button {
+    padding: 8px 16px;
+    background-color: #5c3596; 
+    color: #e5e7eb;
+    border: none;
+    border-radius: 8px; 
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+    align-self: flex-end; 
+}
+
+.action-button:hover {
+    background-color: #6d41ae; 
+}
+
+.action-button:active {
+    background-color: #4a2b7a; 
+    transform: scale(0.98); 
+}
+  
+.selection-controls {
+    display: flex;
+    align-items: center; 
+    justify-content: space-between; 
+    width: 100%; 
+}
+.result-card-outline {
+    background: rgba(15, 10, 30, 0.4); 
+    
+    border: 0px solid rgba(229, 231, 235, 0.8); 
+    
+    border-radius: 20px; 
+    padding: 24px;
+    text-align: center;
+    
+    min-width: 200px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.result-card-outline .label {
+    color: #a0aec0; /* Делаем подпись менее яркой */
+    font-size: 14px;
+    margin-top: 5px;
+}
+.matrix-block-item {
+    /* Фон и окантовка */
+    background: rgba(15, 10, 30, 0.4);
+    border: 1px solid rgba(229, 231, 235, 0.25); /* Тонкая окантовка */
+    
+    /* Оформление */
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    
+    /* Текст */
+    font-size: 14px;
+    font-weight: 500;
+    color: #e5e7eb; 
+}
+
+    /* ==========================================
+       MOBILE ADAPTATIONS - TABLETS (до 768px)
+       ========================================== */
+    @media (max-width: 768px) {
+      .wrapper {
+        padding: 16px;
+      }
+
+      .glass-background {
+        padding: 20px;
+        border-radius: 16px;
+      }
+
+      .main-white-box {
+        padding: 24px;
+      }
+
+      h1 {
+        font-size: 32px;
+      }
+
+      h2 {
+        font-size: 24px;
+      }
+
+      h3 {
+        font-size: 18px;
+      }
+
+      .checkbox-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .btn-row-between {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .maturity-summary-row {
+        flex-direction: column;
+      }
+
+      .maturity-graph-row {
+        flex-direction: column;
+      }
+
+      .logo-top-right {
+        position: static;
+        margin-bottom: 16px;
+        text-align: center;
+      }
+
+      #general-individual-recommendations-content {
+        grid-template-columns: 1fr;
+      }
+
+      .maturity-box {
+        min-width: 100%;
+      }
+    }
+
+    /* ==========================================
+       MOBILE ADAPTATIONS - PHONES (до 640px)
+       ========================================== */
+    @media (max-width: 640px) {
+      body {
+        font-size: 14px;
+      }
+
+      .wrapper {
+        padding: 12px;
+      }
+
+      .glass-background {
+        padding: 16px;
+        border-radius: 12px;
+      }
+
+      .main-white-box {
+        padding: 16px;
+        border-radius: 12px;
+      }
+
+      /* Typography Mobile */
+      h1 {
+        font-size: 24px;
+        margin-bottom: 12px;
+      }
+
+      h2 {
+        font-size: 20px;
+        margin-top: 24px;
+        margin-bottom: 12px;
+      }
+
+      h3 {
+        font-size: 16px;
+        margin-top: 16px;
+        margin-bottom: 8px;
+      }
+
+      h4 {
+        font-size: 14px;
+        margin-bottom: 12px;
+      }
+
+      p {
+        font-size: 14px;
+      }
+
+      /* Logo Mobile */
+      .logo-top-right img {
+        max-width: 50px;
+      }
+
+      /* Back Button Mobile */
+      .back-button {
+        padding: 8px 16px;
+        font-size: 13px;
+        margin-bottom: 16px;
+        width: 100%;
+        justify-content: center;
+      }
+
+      /* Form Elements Mobile */
+      input[type="text"] {
+        padding: 12px 16px;
+        font-size: 14px;
+      }
+
+      select {
+        padding: 10px 14px;
+        font-size: 13px;
+      }
+
+      .label {
+        font-size: 14px;
+        margin-top: 16px;
+      }
+
+      /* Checkboxes Mobile */
+      .checkbox-grid {
+        gap: 10px;
+        margin-top: 16px;
+      }
+
+      .checkbox-card {
+        padding: 12px 16px;
+        min-height: 48px;
+      }
+
+      .checkbox-card span {
+        font-size: 14px;
+        margin-left: 28px;
+      }
+
+      .checkbox-card::before {
+        left: 12px;
+        width: 18px;
+        height: 18px;
+      }
+
+      .checkbox-card:has(input[type="checkbox"]:checked)::after {
+        left: 18px;
+        font-size: 12px;
+      }
+
+      /* Priority Grid Mobile */
+      .priority-grid {
+        gap: 12px;
+        margin-top: 16px;
+      }
+
+      .priority-row {
+        padding: 14px;
+      }
+
+      .block-label {
+        font-size: 14px;
+      }
+
+      /* Buttons Mobile */
+      .btn {
+        padding: 12px 24px;
+        font-size: 14px;
+        min-height: 44px;
+        width: 100%;
+      }
+
+      .action-button {
+        width: 100%;
+        padding: 12px 16px;
+      }
+
+      .btn-row {
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 24px;
+      }
+
+      .btn-row-between {
+        gap: 10px;
+        margin-top: 24px;
+      }
+
+      /* Progress Bar Mobile */
+      .progress-bar {
+        height: 6px;
+        margin-bottom: 24px;
+      }
+
+      #question-status {
+        font-size: 13px;
+        margin-bottom: 10px;
+      }
+
+      /* Questions Mobile */
+      .question-title {
+        font-size: 18px;
+        margin-bottom: 20px;
+      }
+
+      .option-card {
+        padding: 14px 18px;
+        font-size: 14px;
+        min-height: 48px;
+      }
+
+      /* Results Mobile */
+      .maturity-box {
+        padding: 20px;
+        min-width: 100%;
+      }
+
+      .maturity-box .percent,
+      .maturity-box > div > div:first-child {
+        font-size: 36px;
+      }
+
+      .maturity-box .label,
+      .maturity-box > div > div:last-child {
+        font-size: 12px;
+      }
+
+      .result-card-outline {
+        padding: 16px;
+        min-width: 100%;
+      }
+
+      .result-card-outline > div > div:first-child {
+        font-size: 32px !important;
+      }
+
+      /* Charts Mobile */
+      .block-box {
+        padding: 16px;
+      }
+
+      .chart-title {
+        font-size: 16px;
+        margin-bottom: 12px;
+      }
+
+      #general-chartCanvas {
+        height: 200px !important;
+      }
+
+      #general-riskScatter {
+        height: 250px !important;
+      }
+
+      /* Risk Matrix Mobile */
+      #general-risk-block-matrix {
+        grid-template-columns: 1fr !important;
+        gap: 10px;
+      }
+
+      .matrix-block-item {
+        padding: 10px;
+        font-size: 13px;
+      }
+
+      /* Collapsible Mobile */
+      .collapsible-header {
+        padding: 14px 16px;
+        font-size: 16px;
+        min-height: 48px;
+      }
+
+      .collapsible-content {
+        padding: 16px;
+      }
+
+      /* White Boxes Mobile */
+      .white-box {
+        padding: 16px;
+        margin-bottom: 12px;
+      }
+
+      .individual-risk-card {
+        font-size: 13px;
+      }
+
+      .recommendation-text {
+        font-size: 13px;
+      }
+
+      .effect-container {
+        padding: 10px;
+        font-size: 12px;
+      }
+
+      /* Tables Mobile */
+      table {
+        display: block;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      table th,
+      table td {
+        padding: 8px;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+
+      /* Tooltip Mobile */
+      #chartjs-security-tooltip {
+        max-width: 280px;
+        min-width: 200px;
+        font-size: 12px;
+        padding: 10px 12px;
+      }
+    }
+
+    /* ==========================================
+       EXTRA SMALL PHONES (до 375px)
+       ========================================== */
+    @media (max-width: 375px) {
+      .wrapper {
+        padding: 8px;
+      }
+
+      .glass-background {
+        padding: 12px;
+      }
+
+      .main-white-box {
+        padding: 12px;
+      }
+
+      h1 {
+        font-size: 20px;
+      }
+
+      h2 {
+        font-size: 18px;
+      }
+
+      h3 {
+        font-size: 15px;
+      }
+
+      .maturity-box .percent,
+      .maturity-box > div > div:first-child {
+        font-size: 28px;
+      }
+
+      .result-card-outline > div > div:first-child {
+        font-size: 28px !important;
+      }
+
+      .btn {
+        padding: 10px 20px;
+        font-size: 13px;
+      }
+
+      .checkbox-card,
+      .option-card {
+        padding: 10px 14px;
+      }
+
+      .collapsible-header {
+        padding: 12px 14px;
+        font-size: 15px;
+      }
+    }
+
+    /* Animations */
+    .fade-in-block {
+      animation: fadeInBlock 0.6s ease;
+    }
+
+    @keyframes fadeInBlock {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .fade-in-question {
+      animation: fadeInQuestion 0.5s ease;
+    }
+
+    @keyframes fadeInQuestion {
+      from {
+        opacity: 0;
+        transform: translateX(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .no-animation {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: rgba(30, 20, 50, 0.5);
+      border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(135deg, #a855f7, #c084fc);
+      border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(135deg, #9333ea, #a855f7);
+    }
+
+   
+}
+
+    /* Добавьте эти правила в существующий медиа-запрос для мобильных устройств */
+
+@media (max-width: 768px) {
+  /* Скрыть второй логотип */
+  #pdf-export-logo {
+    display: none !important;
+  }
+  
+  /* Скрыть блок с графиком зрелости */
+  #general-graph-and-text-block {
+    display: none !important;
+  }
+  
+  /* Скрыть только карту рисков ИБ, но оставить матрицу */
+  #general-riskScatter {
+    display: none !important;
+  }
+  
+  /* Скрыть блок, содержащий только карту рисков */
+  .block-box:has(#general-riskScatter) {
+    display: none !important;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Повторите для мобильных телефонов */
+  #pdf-export-logo {
+    display: none !important;
+  }
+  
+  #general-graph-and-text-block {
+    display: none !important;
+  }
+  
+  #general-riskScatter {
+    display: none !important;
+  }
+  
+  .block-box:has(#general-riskScatter) {
+    display: none !important;
+  }
+}
+
+@media (max-width: 375px) {
+  /* Повторите для очень маленьких экранов */
+  #pdf-export-logo {
+    display: none !important;
+  }
+  
+  #general-graph-and-text-block {
+    display: none !important;
+  }
+  
+  #general-riskScatter {
+    display: none !important;
+  }
+  
+  .block-box:has(#general-riskScatter) {
+    display: none !important;
+  }
+}
+
+  </style>
+</head>
+<body>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <div class="wrapper">
+    <div class="glass-background">
+    <div class="main-white-box">
+      <div class="content">
+         <div class="logo-top-right">
+            <img src="https://optim.tildacdn.com/tild6638-3566-4737-a636-346637643930/-/resize/252x/-/format/webp/image-no-bg-preview_.png.webp" alt="Логотип" />
+          </div>
+
+        <div class="container" id="general-selector">
+          <div style="margin-bottom: 10px;">
+              <h1>Общая диагностика ИБ процессов</h1> 
+    <p style="margin-top: 10px; color: #cccccc;">
+      <h4> Проведите всестороннюю оценку зрелости ИБ процессов, учитывая специфику вашей компании. Получите персонализированные рекомендации и риски по итогу опроса.</h4>
+          <h3>Выберите категории диагностики:</h3>
+          <h4>Нажмите на один из блоков, чтобы отметить его — вы можете выбрать один, несколько или все. Это поможет адаптировать опрос под вашу потребность в глубине анализа.</h4> 
+            
+          </div>
+          <div class="checkbox-grid" id="general-blockForm" style="margin-top: 32px;">
+            <label class="checkbox-card"><input type="checkbox" name="block" value="Политики" /><span>Политики</span></label>
+            <label class="checkbox-card"><input type="checkbox" name="block" value="Риски" /><span>Риски</span></label>
+            <label class="checkbox-card"><input type="checkbox" name="block" value="Активы" /><span>Активы</span></label>
+            <label class="checkbox-card"><input type="checkbox" name="block" value="Доступы" /><span>Доступы</span></label>
+            <label class="checkbox-card"><input type="checkbox" name="block" value="Защита" /><span>Защита</span></label>
+            <label class="checkbox-card"><input type="checkbox" name="block" value="Инциденты" /><span>Инциденты</span></label>
+            <label class="checkbox-card"><input type="checkbox" name="block" value="Уязвимости" /><span>Уязвимости</span></label>
+            <label class="checkbox-card"><input type="checkbox" name="block" value="Аудиты" /><span>Аудиты</span></label>
+            <label class="checkbox-card"><input type="checkbox" name="block" value="Обучение" /><span>Обучение</span></label>
+            <label class="checkbox-card"><input type="checkbox" name="block" value="ПДн" /><span>ПДн</span></label>
+          </div>
+       <div class="checkbox-grid" id="general-blockForm1" style="margin-top: 32px;"> 
+       <button type="button" id="selectAllBlocks" class="action-button">Выбрать все</button>
+       </div>
+<div class="priority-grid" id="general-settings">
+
+  <div class="priority-row">
+    <span class="block-label">1. Каков общий уровень зрелости процессов ИБ?</span>
+    <select id="is-maturityLevel">
+      <option value="initial">Начальный (процессы неформализованы, эпизодичны)</option>
+      <option value="developing" selected>Развивающийся (есть отдельные политики, но нет интеграции)</option>
+      <option value="defined">Определенный (есть документированные и внедренные процессы)</option>
+      <option value="managed">Управляемый (процессы измеряются и контролируются)</option>
+    </select>
+  </div>
+
+  <div class="priority-row">
+    <span class="block-label">2. Каков объем и критичность обрабатываемых данных?</span>
+    <select id="is-dataCriticality">
+      <option value="low">Неконфиденциальные публичные данные</option>
+      <option value="medium" selected>Коммерческая тайна, некритичные персональные данные (ПД)</option>
+      <option value="high">Критические ПД, гос. тайна, финансовая информация</option>
+    </select>
+  </div>
+
+  <div class="priority-row">
+    <span class="block-label">3. Каковы основные требования регулирующих органов/стандартов (ISO, ФЗ-152, PCI DSS)?</span>
+    <select id="is-compliance">
+      <option value="minimal">Нет строгих требований, только базовые</option>
+      <option value="national">Национальные/отраслевые (например, ФЗ-152, ГОСТ)</option>
+      <option value="international" selected>Международные (например, ISO 27001, SOC 2, PCI DSS)</option>
+    </select>
+  </div>
+
+  <div class="priority-row">
+    <span class="block-label">4. Насколько высока степень автоматизации процессов ИБ?</span>
+    <select id="is-automation">
+      <option value="manual">В основном ручное управление и мониторинг</option>
+      <option value="partial" selected>Частичная автоматизация (SIEM, DLP, базовые сканеры)</option>
+      <option value="integrated">Высокая автоматизация, интеграция систем (SOAR, комплексный GRC)</option>
+    </select>
+  </div>
+
+  <div class="priority-row">
+    <span class="block-label">5. Насколько выделен бюджет и ресурсы на ИБ?</span>
+    <select id="is-budgetPriority">
+      <option value="low">Остаточный принцип, минимальный штат</option>
+      <option value="medium" selected>Целевой бюджет, выделенная команда ИБ</option>
+      <option value="high">Значительные инвестиции, развитая служба ИБ с экспертизой</option>
+    </select>
+  </div>
+
+  <div class="priority-row">
+    <span class="block-label">6. Какова частота и проработанность тестирования на проникновение / аудитов?</span>
+    <select id="is-auditFrequency">
+      <option value="never">Не проводились</option>
+      <option value="rare">Редко (1 раз в 2–3 года)</option>
+      <option value="regular" selected>Регулярно (ежегодно или чаще)</option>
+    </select>
+  </div>
+
+  <div class="priority-row">
+    <span class="block-label">7. Насколько критична доступность ключевых систем (показатель RTO)?</span>
+    <select id="is-availabilityRTO">
+      <option value="flexible">Допустимо восстановление в течение нескольких дней</option>
+      <option value="hours" selected>Требуется восстановление в течение нескольких часов</option>
+      <option value="minutes">Восстановление должно быть практически мгновенным (минуты)</option>
+    </select>
+  </div>
+
+  <div class="priority-row">
+    <span class="block-label">8. Какова оценка осведомленности сотрудников в области ИБ?</span>
+    <select id="is-staffAwareness">
+      <option value="low">Нет обучения, низкая культура безопасности</option>
+      <option value="medium">Эпизодическое обучение, рассылки</option>
+      <option value="high" selected>Регулярные тренинги, фишинговые симуляции, высокий уровень вовлеченности</option>
+    </select>
+  </div>
+
+</div>
+
+          <div style="display: flex; justify-content: flex-end; margin-top: 30px;">
+  <button class="btn" id="start-button" onclick="startGeneralWithModules()">Начать диагностику</button>
+</div>
+</div>
+
+
+        <div class="container" id="general-container" style="display: none;">
+<a href="" class="back-button" style="display: none;">Вернуться на портал</a>
+<div id="question-status" style="margin-bottom: 12px; text-align: center;"></div>
+          <div class="progress-bar"><div class="progress-bar-inner" id="general-progress"></div></div>
+          <div id="general-quiz">
+            <div class="question-title" id="general-question"></div>
+            <div class="options" id="general-options"></div>
+          </div>
+
+          
+<div id="pdf-export">
+  <div id="pdf-export-logo" style="display: block;">
+    <div class="logo-top-right">
+    </div>
+  </div>
+ 
+  <div id="pdf-maturity-box">
+    <div class="maturity-summary-row">
+      <div class="maturity-box" id="general-result" style="display: none;"></div>
+      <div class="maturity-box" id="risk-probability-block" style="display: none;"></div>
+      <div class="maturity-box" id="risk-impact-block" style="display: none;"></div>
+    </div>
+  </div>
+  
+  <div id="pdf-maturity-box">
+<div class="maturity-graph-row" id="general-graph-and-text-block" style="display: none;">
+    
+        <div id="general-explanation" class="success-box" style="flex: 1; display: none;"> 
+        <div id="general-success-score"></div>
+    </div>
+    
+    <div class="block-box" style="flex: 2;"> 
+        <h3 class="chart-title">Показатели зрелости ИБ по блокам</h3>
+        <div style="height: 155px;">
+            <canvas id="general-chartCanvas"></canvas>
+        </div>
+    </div>
+    
+
+</div>
+  </div>
+  
+<div id="pdf-maturity-box">
+    <div
+      class="maturity-graph-row"
+      id="risk-map-and-matrix-block" 
+      style="display: none; flex-direction: column; gap: 10px; margin-top: -5px;" 
+      >
+        
+      <div class="block-box" style="flex: 1 1 100%; max-width: 100%;"> 
+        <h3 class="chart-title">Карта рисков ИБ</h3>
+        <canvas id="general-riskScatter" width="600" height="300"></canvas>
+      </div>
+      
+      <div class="block-box" style="flex: 1 1 100%; max-width: 100%;"> 
+        <h3 class="chart-title">Матрица влияния рисков ИБ по блокам</h3>
+        <div
+          id="general-risk-block-matrix"
+          style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;"
+        ></div>
+      </div>
+    </div>
+</div>
+    
+   <div id="pdf-maturity-box">
+      <div id="general-riskmap-block" style="display: none; margin-top: -5px;">
+
+</div>
+</div>
+</div>
+
+<div class="collapsible-box block-box" id="risk-registry-box" style="display: none;">
+  <div class="collapsible-header" onclick="toggleCollapse(this)">
+    <span class="triangle">▶</span> Реестр рисков
+  </div>
+  <div class="collapsible-content" id="general-individual-risks-content" style="display: none;"></div>
+</div>
+
+<div class="collapsible-box block-box" id="recommendations-box" style="display: none;">
+  <div class="collapsible-header" onclick="toggleCollapse(this)">
+    <span class="triangle">▶</span> Персональные рекомендации
+  </div>
+  <div class="collapsible-content" id="general-individual-recommendations-content" style="display: none;"></div>
+</div>
+
+ <div class="btn-row">
+ <button class="btn btn-secondary" id="general-prevBtn" onclick="generalPrev()" style="display: none;">Назад</button>
+ <button class="btn" id="general-nextBtn" onclick="generalNext()">Далее</button>
+ </div>
+ 
+<div class="btn-row-between" id="final-buttons-row" style="display: none;">
+  
+  
+    <button class="btn btn-green" onclick="downloadExcelFromRisks()">Скачать реестр рисков (XLSX)</button>
+    <button class="btn btn-green" onclick="downloadRecommendations()">Скачать рекомендации (XLSX)</button>
+</div>
+
+
+
+ </div>
+      </div>
+    </div>
+  </div>
+  
+  
+
+  <script>
+
+const generalAllQuestions = [
+    // Блок 1: Политики и Стратегия (Governance)
+    {id: "q01", title: "Существует ли утвержденная стратегия ИБ, увязанная с бизнес-целями компании?", block: "Политики", options: ["Да, утверждена руководством и пересматривается", "Есть набор разрозненных политик, но нет единой стратегии", "Работаем по ситуации (Firefighting)"], values: [25, 12, 0]},
+    {id: "q02", title: "Как часто пересматриваются политики ИБ на предмет актуальности?", block: "Политики", options: ["Регулярно (раз в год) или при изменениях в бизнесе", "Перед проверками регуляторов", "Документы написаны 3+ года назад"], values: [25, 8, 2]},
+    {id: "q03", title: "Как контролируется ознакомление сотрудников с политиками ИБ?", block: "Политики", options: ["Автоматизировано через LMS/ЭДО с тестированием", "Только под роспись в бумажном журнале", "Отправляем по почте «для сведения»"], values: [25, 14, 4]},
+    {id: "q04", title: "Учитываются ли требования отраслевых стандартов и законов (ФЗ-152, 187-ФЗ, PCI DSS)?", block: "Политики", options: ["Да, ведется актуальная матрица требований и контроль", "Частично, знаем только про основные законы", "Нет, не отслеживаем"], values: [25, 10, 0]},
+
+    // Блок 2: Управление Рисками (Risk Management)
+    {id: "q05", title: "Используется ли утвержденная методология оценки рисков ИБ?", block: "Риски", options: ["Да, количественная/качественная оценка с критериями", "Оценка субъективная («нам кажется, это важно»)", "Риски не оцениваются"], values: [25, 7, 0]},
+    {id: "q06", title: "Ведется ли реестр рисков с назначенными владельцами?", block: "Риски", options: ["Да, актуальный реестр в GRC-системе или живом документе", "Есть Excel-файл, который редко открывают", "Реестра нет"], values: [25, 13, 3]},
+    {id: "q07", title: "Как часто проводится переоценка рисков?", block: "Риски", options: ["Планово (ежеквартально/ежегодно) + при изменениях", "Случайно / При инцидентах", "Никогда"], values: [25, 11, 0]},
+    {id: "q08", title: "Выделяется ли бюджет на обработку выявленных рисков?", block: "Риски", options: ["Да, под план обработки рисков (RTP)", "По остаточному принципу", "Нет, только на «тушение пожаров»"], values: [25, 9, 2]},
+
+    // Блок 3: Управление Активами (Asset Management)
+    {id: "q09", title: "Есть ли полная и актуальная инвентаризация IT-активов (Hardware/Software)?", block: "Активы", options: ["Да, автоматизированный сбор данных (CMDB/Asset Discovery)", "Ведется вручную в Excel, данные устаревают", "Нет, мы не знаем точное кол-во устройств и ПО"], values: [25, 8, 0]},
+    {id: "q10", title: "Классифицирована ли информация по уровню конфиденциальности?", block: "Активы", options: ["Да, все данные размечены (ДСП/Открыто)", "Есть положение, но реально метки ставятся не всегда", "Уровень важности определяется на словах"], values: [25, 12, 5]},
+    {id: "q11", title: "Закреплены ли владельцы за информационными системами?", block: "Активы", options: ["Да, у каждой системы есть ответственный от бизнеса и IT", "Владельцы есть только у ключевых ERP/CRM", "Нет, «все общее»"], values: [25, 15, 5]},
+    {id: "q12", title: "Как происходит списание оборудования (носителей информации)?", block: "Активы", options: ["С гарантированным уничтожением данных (сертифицированный софт/шредер)", "Просто форматирование штатными средствами", "Выбрасываем/продаем как есть"], values: [25, 7, 0]},
+
+    // Блок 4: Управление Доступом (Identity & Access)
+    {id: "q13", title: "Автоматизирован ли процесс выдачи и отзыва прав доступа (Onboarding/Offboarding)?", block: "Доступы", options: ["Да, используется IdM/IGA система", "Частично (скрипты / заявки в Service Desk)", "Нет, по звонку админу / бумажной служебке"], values: [25, 14, 2]},
+    {id: "q14", title: "Проводится ли регулярная ресертификация (пересмотр) прав доступа?", block: "Доступы", options: ["Да, руководители регулярно подтверждают права подчиненных", "Только при переводах или инцидентах", "Права только расширяются"], values: [25, 9, 0]},
+    {id: "q15", title: "Реализован ли принцип разделения полномочий (SoD - Segregation of Duties)?", block: "Доступы", options: ["Да, конфликты полномочий отслеживаются и блокируются", "Только в критичных системах (ERP/CRM)", "Нет, один админ может сделать все"], values: [25, 11, 3]},
+    {id: "q16", title: "Как управляются привилегированные учетные записи (админов и подрядчиков)?", block: "Доступы", options: ["Через PAM-систему с записью сессий", "Используем KeePass / ограниченный круг лиц", "Один пароль на всех / открытый текст"], values: [25, 12, 0]},
+
+    // Блок 5: Техническая Защита (Infrastructure Security)
+    {id: "q17", title: "Применяются ли стандарты безопасной конфигурации (Hardening)?", block: "Защита", options: ["Да, используются Golden Images и контроль отклонений", "Частично, настройки по умолчанию изменены вручную", "Нет, системы ставятся «из коробки»"], values: [25, 13, 4]},
+    {id: "q18", title: "Какой уровень защиты конечных точек (рабочие станции, серверы)?", block: "Защита", options: ["EDR/XDR с поведенческим анализом и управлением", "Классический сигнатурный антивирус", "Бесплатный антивирус / Отсутствует"], values: [25, 12, 0]},
+    {id: "q19", title: "Как организовано резервное копирование (Backup)?", block: "Защита", options: ["Регулярно, по правилу 3-2-1, с проверкой восстановления", "Бэкапы делаются, но восстановление не тестируется", "Копирование эпизодическое / вручную"], values: [25, 14, 0]},
+    {id: "q20", title: "Контролируется ли сетевой трафик внутри периметра?", block: "Защита", options: ["Да, используем NTA/NDR для анализа аномалий", "Только на границе (Firewall), сеть плоская", "Нет контроля"], values: [25, 10, 2]},
+
+    // Блок 6: Управление Инцидентами (Incident Response)
+    {id: "q21", title: "Есть ли план реагирования на инциденты (IRP/Playbooks)?", block: "Инциденты", options: ["Да, детальные плейбуки для разных типов атак", "Есть общая инструкция «звонить начальнику»", "Нет, действуем по интуиции"], values: [25, 11, 0]},
+    {id: "q22", title: "Определена ли команда реагирования (CSIRT/CERT)?", block: "Инциденты", options: ["Да, выделенная команда или внешний SOC", "Роли распределены между IT-админами", "Нет выделенных ответственных"], values: [25, 13, 0]},
+    {id: "q23", title: "Где регистрируются инциденты ИБ?", block: "Инциденты", options: ["Специализированная IRP/SOAR система", "Общая IT Service Desk (Jira/HelpDesk)", "В чатах мессенджеров / почте"], values: [25, 14, 3]},
+    {id: "q24", title: "Проводится ли анализ уроков (Post-mortem) после инцидентов?", block: "Инциденты", options: ["Да, всегда, с корректировкой политик и средств защиты", "Только после крупных сбоев", "Нет, только восстановление работоспособности"], values: [25, 10, 4]},
+
+    // Блок 7: Управление Уязвимостями (Vulnerability Management)
+    {id: "q25", title: "Как выявляются технические уязвимости?", block: "Уязвимости", options: ["Регулярное автоматизированное сканирование (VM)", "Эпизодические сканирования (коммерческим или бесплатным ПО)", "Узнаем из новостей / после взлома"], values: [25, 13, 0]},
+    {id: "q26", title: "Как организован процесс установки патчей (Patch Management)?", block: "Уязвимости", options: ["Автоматизировано для ОС и прикладного ПО", "Автоматически только Windows (WSUS), остальное вручную", "Обновляем, когда что-то сломается"], values: [25, 15, 3]},
+    {id: "q27", title: "Есть ли SLA (сроки) на устранение критических уязвимостей?", block: "Уязвимости", options: ["Да, сроки закреплены и контролируются", "Сроки на бумаге, но часто нарушаются", "Устраняем по мере наличия времени"], values: [25, 11, 2]},
+    {id: "q28", title: "Проводятся ли тесты на проникновение (Pentest) / Red Teaming?", block: "Уязвимости", options: ["Да, ежегодно внешними аудиторами + Red Teaming", "Редко / Только автоматическими сканерами", "Никогда не проводились"], values: [25, 9, 0]},
+
+    // Блок 8: Мониторинг и Аудиты (Monitoring & Audit)
+    {id: "q29", title: "Используются ли метрики эффективности ИБ (KPI/KRI)?", block: "Аудиты", options: ["Да, дашборд с метриками для CISO и бизнеса", "Считаем только количество инцидентов/вирусов", "Нет метрик"], values: [25, 12, 0]},
+    {id: "q30", title: "Проводятся ли внутренние аудиты ИБ?", block: "Аудиты", options: ["Да, независимым подразделением / аудитором", "Отдел ИБ проверяет сам себя", "Не проводятся"], values: [25, 8, 3]},
+    {id: "q31", title: "Получает ли руководство регулярные отчеты о состоянии ИБ?", block: "Аудиты", options: ["Да, ежемесячно на понятном бизнесу языке", "Только технические отчеты по запросу", "Нет, общение только при проблемах"], values: [25, 13, 5]},
+    {id: "q32", title: "Используется ли SIEM для сбора, анализа и корреляции событий?", block: "Аудиты", options: ["Да, настроены правила корреляции и мониторинг", "Логи собираются, но работа с ними эпизодическая", "Логи хранятся локально / перезаписываются"], values: [25, 14, 2]},
+
+    // Блок 9: Обучение и Культура (Security Awareness)
+    {id: "q33", title: "Есть ли программа повышения осведомленности (Security Awareness)?", block: "Обучение", options: ["Да, курсы, плакаты, рассылки, геймификация", "Инструктаж раз в год", "Нет"], values: [25, 10, 0]},
+    {id: "q34", title: "Проходят ли обучение по ИБ новые сотрудники (Onboarding)?", block: "Обучение", options: ["Да, без сдачи теста доступ не выдается", "Ознакомление и подписание документа при приеме", "Нет"], values: [25, 15, 3]},
+    {id: "q35", title: "Проводятся ли учебные фишинговые рассылки?", block: "Обучение", options: ["Да, регулярно с разбором ошибок", "Проводятся, но системности нет", "Нет"], values: [25, 11, 0]},
+    {id: "q36", title: "Как измеряется прогресс обучения сотрудников?", block: "Обучение", options: ["Через скоринг и рейтинг уязвимости отделов", "По факту «прошел/не прошел»", "Не измеряется"], values: [25, 13, 4]},
+
+    // Блок 10: Персональные Данные (ПДн / Privacy)
+    {id: "q37", title: "Утвержден ли актуальный пакет документов по ПДн (Политика, Перечень, Модель угроз)?", block: "ПДн", options: ["Да, все документы актуальны и утверждены", "Утверждены, но не актуализировались 2+ года", "Не утверждены"], values: [25, 10, 0]},
+    {id: "q38", title: "Назначено ли в компании лицо, ответственное за обработку ПДн (DPO)?", block: "ПДн", options: ["Да, назначено, имеет необходимые компетенции", "Назначено формально (без подготовки)", "Нет, не назначено"], values: [25, 13, 0]},
+    {id: "q39", title: "Подано ли уведомление об обработке ПДн в Роскомнадзор?", block: "ПДн", options: ["Да, подано, актуализируется ежегодно", "Да, подано давно и не обновлялось", "Нет, не подано"], values: [25, 10, 0]},
+    {id: "q40", title: "Ведется ли учет ИСПДн (Информационных систем персональных данных)?", block: "ПДн", options: ["Да, сформирован перечень и определены УЗ", "Да, просто знаем, что они есть", "У нас нет ИСПДн / учет не ведется"], values: [25, 12, 0]}
+];
+let selectedGeneralModules = [];
+let generalFilteredQuestions = generalAllQuestions;
+
+const questionRisks = {
+    // Блок 1: Политики
+    q01: {
+        12: "ИБ воспринимается как набор разрозненных затрат, нет приоритетов.",
+        0: "Хаос, ИБ не контролируется руководством, бюджеты режутся, прямые инциденты."
+    },
+    q02: {
+        8: "Формализм. Аудит покажет несоответствие документов реальным процессам.",
+        2: "Юридический нигилизм, штрафы регуляторов, документы — «мертвый груз»."
+    },
+    q03: {
+        14: "Рутина и ошибки. Сложность доказывания вины сотрудника при расследовании инцидента.",
+        4: "Сотрудники — самое слабое звено. Риск утечек по незнанию или из-за халатности."
+    },
+    q04: {
+        10: "Пробелы в комплаенсе. Несоблюдение специфических требований для КИИ/ПДн, риск штрафов.",
+        0: "Высокий риск внеплановых проверок и крупных штрафов. Возможность приостановки деятельности."
+    },
+
+    // Блок 2: Риски
+    q05: {
+        7: "Неправильное инвестирование. Бюджеты выделяются на основе ощущений, а не реального ущерба.",
+        0: "Слепота. Полное отсутствие понимания, какие угрозы критичны для бизнеса."
+    },
+    q06: {
+        13: "Устаревшая информация. Ответственность за риски размыта, критические угрозы игнорируются.",
+        3: "Безответственность. Никто персонально не отвечает за риски ИБ, все надеются на «авось»."
+    },
+    q07: {
+        11: "Реактивность. Система защиты не успевает за новыми угрозами, реагируем только после инцидента.",
+        0: "Неадекватность. Уровень защиты не соответствует текущим угрозам; инвестиции устаревают."
+    },
+    q08: {
+        9: "Известные «дыры» остаются открытыми из-за отсутствия ресурсов. Бюджеты ИБ нестабильны.",
+        2: "Постоянный кризис. Отсутствие ресурсов на устранение проблем и внеплановые расходы."
+    },
+
+    // Блок 3: Активы
+    q09: {
+        8: "Вы не контролируете и не защищаете новые активы. Реестры уязвимостей неполны.",
+        0: "Невозможно защитить то, что не учтено. Отсутствие контроля лицензий и уязвимостей."
+    },
+    q10: {
+        12: "Формальность. Защита применяется ко всем данным одинаково — перерасход или недозащита.",
+        5: "Высокий риск утечки. Критичные данные не имеют приоритета и легко компрометируются."
+    },
+    q11: {
+        15: "Размытие ответственности. При инциденте в неосновных системах никто не принимает решений.",
+        5: "Паралич. При крупном инциденте хаос в восстановлении, нет цепочки эскалации."
+    },
+    q12: {
+        7: "Восстановление возможно. Данные могут быть восстановлены со списанных носителей.",
+        0: "Прямая утечка ПДн. Высокий риск утечки данных через проданные или выброшенные диски."
+    },
+
+    // Блок 4: Доступы
+    q13: {
+        14: "Уволенные сотрудники сохраняют доступ; высокая нагрузка на HelpDesk.",
+        2: "Неконтролируемый доступ. Доступ выдается случайно, нет гарантий соблюдения политик."
+    },
+    q14: {
+        9: "Privilege Creep. Накопление избыточных прав, увеличивающее ущерб при взломе.",
+        0: "Неконтролируемый риск. Критичные права у тех, кому они не нужны. Невозможность аудита."
+    },
+    q15: {
+        11: "Риск неправомерного изменения. Конфликты в системах нарушают целостность данных.",
+        3: "Саботаж. Один человек может провести транзакцию или изменить инфраструктуру без контроля."
+    },
+    q16: {
+        12: "Компрометация. Пароли хранятся локально, нет контроля над действиями подрядчиков.",
+        0: "Полный захват. Компрометация одной учетной записи равносильна захвату всей инфраструктуры."
+    },
+
+    // Блок 5: Защита
+    q17: {
+        13: "Нестабильность. Ручная настройка приводит к отклонениям от стандарта и ошибкам.",
+        4: "Легкий взлом. Эксплуатация дефолтных настроек приводит к быстрому захвату хостов."
+    },
+    q18: {
+        12: "Пропуск сложных атак. Современные APT и шифровальщики обходят сигнатурную защиту.",
+        0: "Гарантированная остановка бизнеса. Любой вредоносный код парализует работу компании."
+    },
+    q19: {
+        14: "Иллюзия надежности. Бэкап может быть неработоспособен. Потеря бизнеса при сбое.",
+        0: "Потеря бизнеса. Критичные данные не подлежат восстановлению после атаки."
+    },
+    q20: {
+        10: "Скрытое перемещение. Злоумышленник может беспрепятственно перемещаться по сети.",
+        2: "Абсолютная невидимость. Любая внутренняя аномалия остается незамеченной."
+    },
+
+    // Блок 6: Инциденты
+    q21: {
+        11: "Хаос при атаке. Увеличение времени простоя из-за отсутствия четкого плана действий.",
+        0: "Неконтролируемый ущерб. Невозможность принять слаженные действия, полная остановка бизнеса."
+    },
+    q22: {
+        13: "Выгорание персонала. Недостаток компетенций, пропуск атак в нерабочее время.",
+        0: "Отсутствие экспертизы. Никто не умеет проводить форензику и локализовывать атаки."
+    },
+    q23: {
+        14: "Потеря контекста. Инциденты ИБ теряются среди заявок IT, нет связи с метриками.",
+        3: "Потеря доказательной базы. Неформальный учет делает невозможным расследование."
+    },
+    q24: {
+        10: "Формальный подход. Ошибки повторяются, так как выводы не внедряются в процессы.",
+        4: "Бег по граблям. Отсутствие анализа причин гарантирует повторение того же инцидента."
+    },
+
+    // Блок 7: Уязвимости
+    q25: {
+        13: "Слепые зоны. Сканирование только части активов оставляет дыры в защите.",
+        0: "Неведение. Компания не знает своих слабых мест до момента их эксплуатации хакерами."
+    },
+    q26: {
+        15: "Окно уязвимости. Задержки в патчинге позволяют использовать известные эксплойты.",
+        3: "Критическая уязвимость. Системы открыты для атак, которые автоматизированы даже у новичков."
+    },
+    q27: {
+        11: "Отсутствие приоритетов. Критические дыры могут висеть месяцами без контроля сроков.",
+        2: "Неуправляемый риск. Команда не знает, за что хвататься, сроки устранения не соблюдаются."
+    },
+    q28: {
+        9: "Ложное спокойствие. Редкие тесты не отражают реальную динамику изменений ИТ-ландшафта.",
+        0: "Отсутствие проверки боем. Вы не знаете, работают ли ваши средства защиты на практике."
+    },
+
+    // Блок 8: Аудиты
+    q29: {
+        12: "Управление вслепую. Невозможно оценить, окупаются ли вложения в безопасность.",
+        0: "Отсутствие контроля. Менеджмент не видит реальной картины эффективности процессов."
+    },
+    q30: {
+        8: "Самообман. Отсутствие независимой проверки скрывает системные ошибки управления.",
+        3: "Комплаенс-риск. Неожиданные штрафы и предписания при первой же внешней проверке."
+    },
+    q31: {
+        13: "Информационный вакуум. Руководство получает данные слишком поздно для маневра.",
+        5: "Потеря поддержки. Без отчетов бизнес не понимает ценности ИБ и режет бюджеты."
+    },
+    q32: {
+        14: "Трудности расследования. Частичные логи не позволяют восстановить всю цепочку атаки.",
+        2: "Отсутствие 'черного ящика'. После взлома невозможно понять, что именно произошло."
+    },
+
+    // Блок 9: Обучение
+    q33: {
+        10: "Низкая вовлеченность. Инструктажи для галочки не меняют поведение сотрудников.",
+        0: "Человеческий фактор. Сотрудники остаются главным вектором для фишинга и кражи данных."
+    },
+    q34: {
+        15: "Опасные новички. Период адаптации становится временем максимального риска.",
+        3: "Нулевой фильтр. Сотрудники допускаются к системам без понимания правил гигиены ИБ."
+    },
+    q35: {
+        11: "Неготовность к атаке. Без практики сотрудники открывают любые ссылки из почты.",
+        0: "Беззащитность перед фишингом. Невозможно измерить реальную устойчивость к соц. инженерии."
+    },
+    q36: {
+        13: "Отсутствие ответственности. Без скоринга обучение воспринимается как шум.",
+        4: "Неуправляемая культура. Вы не знаете, кто в компании является самым слабым звеном."
+    },
+
+    // Блок 10: ПДн
+    q37: {
+        10: "Формальное нарушение ФЗ-152. Документы не отражают реальные процессы (например, сменились системы или способы обработки).",
+        0: "Грубое нарушение закона. Прямой повод для внеплановой проверки Роскомнадзора и наложения максимальных штрафов."
+    },
+    q38: {
+        13: "Отсутствие экспертизы. Риск неправильной организации процессов, ошибки в ответах на запросы субъектов ПДн.",
+        0: "Прямое нарушение ФЗ-152 (ст. 22.1). Отсутствие единой точки ответственности и контроля за ПДн."
+    },
+    q39: {
+        10: "Несоответствие данных. Информация в реестре не соответствует действительности, что равносильно отсутствию уведомления.",
+        0: "Прямое нарушение ФЗ-152 (ст. 22). Основание для внеплановой проверки и штрафов."
+    },
+    q40: {
+        12: "Необоснованные траты. Не определены Уровни Защищенности (УЗ), что делает невозможным правильный выбор средств защиты (переплата или недозащита).",
+        0: "Незнание угроз. Отсутствие учета ставит под сомнение все меры защиты ПДн, риск атаки на незащищенную систему."
+    }
+};
+
+const questionRecommendationsDetails = {
+    // Блок 1: Политики и Стратегия
+    q01: {
+        12: "Разработка Стратегии ИБ и дорожной карты (Roadmap).",
+        0: "Внедрение функции vCISO и разработка базового пакета ВНД."
+    },
+    q02: {
+        8: "Аудит ВНД и приведение их в соответствие с фактическими процессами.",
+        2: "Подписка на регулярную актуализацию ВНД (GRC as a Service)."
+    },
+    q03: {
+        14: "Внедрение LMS или СЭД для автоматизации контроля ознакомления.",
+        4: "Внедрение Security Awareness платформы с обязательным тестированием."
+    },
+    q04: {
+        10: "Комплаенс-аудит (Gap Analysis) по всем применимым законам.",
+        0: "Разработка актуальной Матрицы требований и консалтинг по регуляторике."
+    },
+
+    // Блок 2: Управление Рисками
+    q05: {
+        7: "Разработка и внедрение методологии оценки рисков (например, на основе ISO 27005).",
+        0: "Проведение первоначальной оценки рисков (Baseline Risk Assessment)."
+    },
+    q06: {
+        13: "Внедрение GRC-системы для централизованного учета рисков и автоматического назначения владельцев.",
+        3: "Разработка реестра рисков и регламента управления рисками, вовлечение владельцев бизнеса."
+    },
+    q07: {
+        11: "Внедрение регламента регулярного Risk Assessment, интеграция с аналитикой угроз.",
+        0: "Разработка процесса мониторинга актуальных угроз и их включения в реестр рисков."
+    },
+    q08: {
+        9: "Помощь в защите бюджета ИБ через обоснование ROI и подготовку плана обработки рисков.",
+        2: "Разработка дорожной карты (Roadmap) внедрения ТЗИ с четким обоснованием рисков."
+    },
+
+    // Блок 3: Управление Активами
+    q09: {
+        8: "Внедрение системы Network Discovery / CMDB с автоматическим сбором данных.",
+        0: "Проведение первичного аудита активов и внедрение базового ITAM."
+    },
+    q10: {
+        12: "Внедрение систем Data Discovery и DCAP для автоматического поиска и разметки данных.",
+        5: "Разработка Положения о классификации информации и консалтинг по внедрению меток."
+    },
+    q11: {
+        15: "Аудит и разработка ролевой модели для всех информационных систем.",
+        5: "Проведение инвентаризации сервисов и назначение владельцев активов и процессов."
+    },
+    q12: {
+        7: "Поставка ПО для гарантированного уничтожения данных (сертифицированные утилиты).",
+        0: "Внедрение регламента списания и предоставление услуги уничтожения (Шредирование/размагничивание)."
+    },
+
+    // Блок 4: Управление Доступом
+    q13: {
+        14: "Внедрение базового функционала IdM/IGA (автоматический отзыв прав).",
+        2: "Разработка Ролевой модели и внедрение процесса управления доступом."
+    },
+    q14: {
+        9: "Внедрение модуля Access Certification (в составе IGA) для автоматизации ресертификации.",
+        0: "Аудит прав доступа (Access Review) и разработка регламента их периодического пересмотра."
+    },
+    q15: {
+        11: "Расширение SoD матрицы на все ключевые информационные системы.",
+        3: "Аудит ролевой модели и настройка SoD матриц для выявления критичных конфликтов."
+    },
+    q16: {
+        12: "Внедрение системы PAM (Privileged Access Management) (пошаговое внедрение).",
+        0: "Внедрение MFA для привилегированных учеток и переход на секретное хранение паролей."
+    },
+
+    // Блок 5: Техническая Защита
+    q17: {
+        13: "Внедрение системы SCCS (Security Configuration & Compliance System) для контроля отклонений.",
+        4: "Разработка базовых стандартов Hardening (CIS Benchmarks) и их внедрение."
+    },
+    q18: {
+        12: "Миграция с классического AV на EDR/XDR (Endpoint Detection & Response).",
+        0: "Внедрение Managed Detection and Response (MDR) сервиса с EDR-платформой."
+    },
+    q19: {
+        14: "Аудит системы РК и проведение тестовых восстановлений (DRP/BCP).",
+        0: "Внедрение Enterprise Backup решения с автоматическим тестированием (или DRaaS)."
+    },
+    q20: {
+        10: "Внедрение NGFW для сегментации внутренней сети (Micro-segmentation).",
+        2: "Внедрение NTA/NDR (Network Detection and Response) для анализа внутреннего трафика."
+    },
+
+    // Блок 6: Управление Инцидентами
+    q21: {
+        11: "Разработка детальных сценариев реагирования (Playbooks) и проведение кибер-учений.",
+        0: "Разработка базового Регламента реагирования на инциденты и настройка сбора алертов."
+    },
+    q22: {
+        13: "Аутсорсинг мониторинга и реагирования (SOC as a Service) 24/7.",
+        0: "Формирование внутренней группы реагирования и обучение персонала базовым навыкам IR."
+    },
+    q23: {
+        14: "Внедрение системы IRP/SOAR для автоматизации регистрации и обработки инцидентов.",
+        3: "Внедрение системы учета инцидентов (Ticketing) и проведение первичной форензики."
+    },
+    q24: {
+        10: "Внедрение процесса Post-Incident Review и автоматизация контроля выполнения рекомендаций.",
+        4: "Проведение разбора критичных инцидентов и корректировка настроек средств защиты."
+    },
+
+    // Блок 7: Уязвимости
+    q25: {
+        13: "Внедрение процесса Vulnerability Management с приоритезацией по активам.",
+        0: "Проведение разового сканирования уязвимостей и внешнего аудита (Pentest)."
+    },
+    q26: {
+        15: "Внедрение системы автоматизированного патч-менеджмента.",
+        3: "Разработка регламента установки обновлений и ручная установка патчей на критичные системы."
+    },
+    q27: {
+        11: "Внедрение SLA на устранение уязвимостей и контроль через дашборды.",
+        2: "Назначение ответственных за патчинг в ИТ и проведение регулярных проверок устранения."
+    },
+    q28: {
+        9: "Проведение регулярных Red Teaming упражнений для проверки устойчивости.",
+        0: "Проведение внешнего и внутреннего теста на проникновение (Pentest)."
+    },
+
+    // Блок 8: Оценка эффективности
+    q29: {
+        12: "Разработка системы метрик ИБ и внедрение BI-отчетности для менеджмента.",
+        0: "Определение базовых KPI (кол-во инцидентов, % закрытых патчей) и ручной сбор данных."
+    },
+    q30: {
+        8: "Проведение аудита на соответствие международным стандартам (ISO 27001 / NIST).",
+        3: "Проведение технического аудита ИБ (Infrastructure Security Audit)."
+    },
+    q31: {
+        13: "Автоматизация отчетности для C-level через GRC/Дашборды.",
+        5: "Разработка шаблонов отчетов и проведение ежеквартальных презентаций для руководства."
+    },
+    q32: {
+        14: "Подключение логов всех систем к внешнему или внутреннему SOC для корреляции.",
+        2: "Внедрение централизованного хранилища логов (Log Management) и настройка базовых правил."
+    },
+
+    // Блок 9: Культура ИБ
+    q33: {
+        10: "Разработка программы обучения, адаптированной под разные департаменты (IT, HR, Fin).",
+        0: "Запуск базового курса Awareness для всех сотрудников компании."
+    },
+    q34: {
+        15: "Автоматизация Welcome-тренинга по ИБ в процессе Onboarding.",
+        3: "Проведение очного инструктажа и рассылка памяток по информационной безопасности."
+    },
+    q35: {
+        11: "Использование автоматизированных платформ для фишинг-симуляций.",
+        0: "Проведение разовой проверки сотрудников на фишинг и разбор ошибок."
+    },
+    q36: {
+        13: "Интеграция результатов обучения в личный KPI сотрудников или систему мотивации.",
+        4: "Настройка регулярной отчетности о прохождении обучения для руководителей отделов."
+    },
+    
+    // Блок 10: ПДн
+    q37: {
+        10: "Аудит и актуализация пакета организационно-распорядительной документации (ОРД) по ФЗ-152.",
+        0: "Разработка полного пакета ОРД под ключ и его внедрение."
+    },
+    q38: {
+        13: "Обучение назначенного DPO или привлечение внешнего консультанта для помощи в организации процессов и разработке документации.",
+        0: "Срочное назначение ответственного лица и разработка его должностных обязанностей."
+    },
+    q39: {
+        10: "Срочная актуализация сведений путем подачи информационного письма в РКН.",
+        0: "Срочная разработка и подача первичного уведомления об обработке ПДн."
+    },
+    q40: {
+        12: "Проведение классификации ИСПДн, определение Уровней Защищенности и моделирование угроз.",
+        0: "Проведение аудита для выявления всех ИСПДн и разработка их перечня."
+    }
+};
+
+const questionRecommendationsEffects = {
+    // Блок 1: Политики и Стратегия
+    q01: {
+        12: "Обоснование инвестиций и защита бюджета ИБ.",
+        0: "Создание фундамента для управления ИБ, переход от «тушения пожаров» к планированию."
+    },
+    q02: {
+        8: "Снижение рисков несоответствия при внешних аудитах.",
+        2: "Минимизация юридических и репутационных рисков, актуальная база для обучения."
+    },
+    q03: {
+        14: "Повышение исполнительской дисциплины и прозрачности процессов.",
+        4: "Создание юридически значимой базы для привлечения к ответственности при нарушениях."
+    },
+    q04: {
+        10: "Снижение комплаенс-риска, подтверждение легитимности для партнеров.",
+        0: "Защита от оборотных штрафов и приостановки деятельности со стороны регуляторов."
+    },
+
+    // Блок 2: Риски
+    q05: {
+        7: "Оптимизация затрат на защиту: тратим там, где реально болит.",
+        0: "Прозрачность ИБ-рисков для совета директоров, осознанное принятие решений."
+    },
+    q06: {
+        13: "Возможность отслеживать динамику рисков и эффективность принятых мер.",
+        3: "Появление персональной ответственности за риски внутри бизнес-подразделений."
+    },
+    q07: {
+        11: "Своевременное реагирование на изменения ИТ-ландшафта и бизнес-процессов.",
+        0: "Исключение «сюрпризов» для бизнеса; ИБ становится предсказуемой функцией."
+    },
+    q08: {
+        9: "Повышение доверия со стороны акционеров за счет системного подхода к рискам.",
+        2: "Гарантированное устранение критических уязвимостей в заданные сроки."
+    },
+
+    // Блок 3: Активы
+    q09: {
+        8: "Оптимизация затрат на лицензии и поддержку ПО, контроль «теневого ИТ».",
+        0: "Фундамент для всех процессов защиты: патчинга, сканирования, мониторинга."
+    },
+    q10: {
+        12: "Экономия ресурсов: применение дорогих мер защиты только к ценным активам.",
+        5: "Минимизация ущерба от утечек за счет приоритизации защиты конфиденциальных данных."
+    },
+    q11: {
+        15: "Ускорение процессов согласования доступов и изменений.",
+        5: "Четкая вертикаль ответственности: при инциденте понятно, кто принимает решение."
+    },
+    q12: {
+        7: "Соблюдение требований отраслевых стандартов (PCI DSS, ISO 27001).",
+        0: "Исключение репутационных рисков, связанных с перепродажей старого оборудования."
+    },
+
+    // Блок 4: Доступы
+    q13: {
+        14: "Повышение операционной эффективности ИТ и безопасности.",
+        2: "Резкое снижение вероятности инсайдерских атак и кражи данных уволенными."
+    },
+    q14: {
+        9: "Гарантия соблюдения принципа наименьших привилегий.",
+        0: "Выявление «мертвых душ» и избыточных прав, критически опасных для бизнеса."
+    },
+    q15: {
+        11: "Снижение риска финансового мошенничества внутри компании.",
+        3: "Защита критических бизнес-транзакций от несанкционированного изменения одним лицом."
+    },
+    q16: {
+        12: "Контроль над действиями привилегированных пользователей и ИТ-подрядчиков.",
+        0: "Защита «ключей от королевства»: исключение захвата всей сети через одну учетку."
+    },
+
+    // Блок 5: Техническая Защита
+    q17: {
+        13: "Снижение частоты сбоев систем из-за некорректных настроек.",
+        4: "Повышение «стоимости» атаки для злоумышленника; защита от массовых угроз."
+    },
+    q18: {
+        12: "Снижение вероятности успешной атаки шифровальщиков и кражи данных.",
+        0: "Непрерывность бизнеса: защита от остановки деятельности из-за вирусов."
+    },
+    q19: {
+        14: "Уверенность в восстановлении бизнеса после катастрофических сбоев.",
+        0: "Минимизация финансового ущерба от простоя (RTO) и потери данных (RPO)."
+    },
+    q20: {
+        10: "Обнаружение целенаправленных атак на ранних стадиях.",
+        2: "Возможность вовремя изолировать зараженный сегмент и спасти остальную сеть."
+    },
+
+    // Блок 6: Инциденты
+    q21: {
+        11: "Снижение времени восстановления систем после кибератак.",
+        0: "Профессиональное управление кризисом; минимизация паники и ошибок."
+    },
+    q22: {
+        13: "Гарантированная доступность экспертов в режиме 24/7.",
+        0: "Минимизация ущерба за счет скорости и качества локализации инцидента."
+    },
+    q23: {
+        14: "Прозрачность работы ИБ для руководства через статистику инцидентов.",
+        3: "Накопление знаний для предотвращения будущих атак; юридическая доказательная база."
+    },
+    q24: {
+        10: "Постоянное совершенствование защиты без дополнительных инвестиций.",
+        4: "Устранение системных причин инцидентов, а не только их последствий."
+    },
+
+    // Блок 7: Уязвимости
+    q25: {
+        13: "Проактивное устранение дыр до того, как их найдут хакеры.",
+        0: "Снижение риска взлома через известные публичные уязвимости."
+    },
+    q26: {
+        15: "Снижение нагрузки на ИТ-отдел за счет автоматизации рутины.",
+        3: "Поддержание высокого уровня безопасности систем в автоматическом режиме."
+    },
+    q27: {
+        11: "Фокус внимания ИТ-команды на самых опасных участках.",
+        2: "Прогнозируемое время устранения рисков; контроль исполнительской дисциплины."
+    },
+    q28: {
+        9: "Получение объективного подтверждения надежности защиты для клиентов.",
+        0: "Реальная проверка устойчивости компании к действиям профессиональных хакеров."
+    },
+
+    // Блок 8: Мониторинг и Аудиты
+    q29: {
+        12: "Обоснование эффективности затрат на ИБ перед акционерами.",
+        0: "Управление ИБ на основе цифр, а не интуиции; прозрачный рост зрелости."
+    },
+    q30: {
+        8: "Готовность к прохождению сертификации (ISO, PCI DSS) в любой момент.",
+        3: "Независимый взгляд на проблемы, которые замылились у внутренней команды."
+    },
+    q31: {
+        13: "Повышение статуса ИБ в компании и поддержка со стороны топ-менеджмента.",
+        5: "Оперативное принятие бизнес-решений на основе актуальных данных об угрозах."
+    },
+    q32: {
+        14: "Выполнение требований регуляторов по хранению и анализу событий.",
+        2: "Возможность провести расследование инцидента любой сложности."
+    },
+
+    // Блок 9: Обучение и Культура
+    q33: {
+        10: "Формирование культуры безопасности; ИБ становится общим делом.",
+        0: "Резкое снижение успешных фишинговых атак и звонков мошенников."
+    },
+    q34: {
+        15: "Минимизация инцидентов, связанных с ошибками новых сотрудников.",
+        3: "Повышение лояльности и ответственности персонала за сохранность данных."
+    },
+    q35: {
+        11: "Навыки распознавания социальной инженерии на практике.",
+        0: "Сотрудники становятся «живым щитом» компании от киберугроз."
+    },
+    q36: {
+        13: "Выявление отделов с высоким риском и адресная работа с ними.",
+        4: "Объективная оценка прогресса и эффективности затрат на обучение."
+    },
+    
+    // Блок 10: ПДн
+    q37: {
+        10: "Снижение комплаенс-риска, соответствие актуальным требованиям регулятора.",
+        0: "Юридическая защищенность при проверках."
+    },
+    q38: {
+        13: "Профессиональное сопровождение процессов обработки данных.",
+        0: "Устранение грубого нарушения закона, установление ответственности."
+    },
+    q39: {
+        10: "Снижение комплаенс-риска, подтверждение легитимности обработки.",
+        0: "Легализация деятельности по обработке ПДн."
+    },
+    q40: {
+        12: "Обоснованный выбор технических средств защиты (ТЗИ).",
+        0: "Создание основы для защиты ПДн в соответствии с законодательством."
+    }
+};
+
+
+    let generalCurrent = 0;
+    let generalAnswers = [];
+    let generalBlockScores = {};
+    let generalBlockCounts = {};
+    let generalChartInstance = null;
+    let actionPlan = [];
+    let individualRisks = [];
+function startGeneralWithModules() {
+ 
+
+  selectedGeneralModules = Array.from(document.querySelectorAll('#general-blockForm input[type="checkbox"]:checked')).map(cb => cb.value);
+  if (selectedGeneralModules.length === 0) {
+    alert("Выберите хотя бы один модуль для прохождения диагностики.");
+    return;
+  }
+
+  const filteredQuestions = generalAllQuestions.filter(q => selectedGeneralModules.includes(q.block));
+  if (filteredQuestions.length === 0) {
+    alert("Нет вопросов для выбранных модулей.");
+    return;
+  }
+  
+      generalFilteredQuestions = filteredQuestions;
+      generalCurrent = 0;
+      generalAnswers = [];
+      generalBlockScores = {};
+      generalBlockCounts = {};
+
+const maturityLevel = document.getElementById("is-maturityLevel").value;
+const dataCriticality = document.getElementById("is-dataCriticality").value;
+const compliance = document.getElementById("is-compliance").value;
+const automation = document.getElementById("is-automation").value;
+const budgetPriority = document.getElementById("is-budgetPriority").value;
+const auditFrequency = document.getElementById("is-auditFrequency").value;
+const availabilityRTO = document.getElementById("is-availabilityRTO").value;
+const staffAwareness = document.getElementById("is-staffAwareness").value;
+  
+
+  const priorityValues = {
+    "Политики": "medium", "Риски": "medium", "Активы": "medium",
+    "Доступы": "medium", "Защита": "medium", "Инциденты": "medium",
+    "Уязвимости": "medium", "Аудиты": "medium", "Обучение": "medium", 
+    "ПДн": "medium" 
+};
+
+// 1. Уровень зрелости (Maturity)
+if (maturityLevel === "initial") {
+    priorityValues["Политики"] = "high";
+    priorityValues["Активы"] = "high";
+    priorityValues["ПДн"] = "high"; // На начальном этапе ПДн — это мина замедленного действия
+}
+if (maturityLevel === "defined" || maturityLevel === "managed") {
+    priorityValues["Уязвимости"] = "high";
+    priorityValues["Риски"] = "high";
+    priorityValues["Защита"] = "medium";
+}
+
+// 2. Критичность данных (Data Criticality)
+if (dataCriticality === "low") {
+    priorityValues["Защита"] = "low";
+}
+if (dataCriticality === "high") {
+    priorityValues["Защита"] = "high";
+    priorityValues["Доступы"] = "high";
+    priorityValues["Инциденты"] = "high";
+    priorityValues["ПДн"] = "high"; // Высокая критичность данных почти всегда означает наличие чувствительных ПДн
+}
+
+// 3. Комплаенс (Compliance)
+if (compliance === "national" || compliance === "international") {
+    priorityValues["Политики"] = "high";
+    priorityValues["Риски"] = "high";
+    priorityValues["ПДн"] = "high"; // Прямое требование ФЗ-152 и GDPR
+}
+if (compliance === "international") {
+    priorityValues["Уязвимости"] = "high";
+    priorityValues["Аудиты"] = "high"; // Для международного уровня аудит обязателен
+}
+
+// 4. Автоматизация (Automation)
+if (automation === "manual") {
+    priorityValues["Политики"] = "high";
+    priorityValues["Инциденты"] = "high";
+    priorityValues["ПДн"] = "high"; // Без автоматизации учет ИСПДн и согласий — зона высокого риска
+}
+if (automation === "integrated") {
+    priorityValues["Уязвимости"] = "high";
+}
+
+// 5. Бюджет (Budget Priority)
+if (budgetPriority === "low") {
+    priorityValues["Политики"] = "high"; // Бумага стоит дешево, защищает юридически
+    priorityValues["Обучение"] = "high";
+    priorityValues["Защита"] = "low"; 
+    priorityValues["ПДн"] = "medium"; // Даже при низком бюджете уведомление в РКН подать необходимо
+}
+if (budgetPriority === "high") {
+    priorityValues["Защита"] = "high";
+    priorityValues["Уязвимости"] = "high";
+    priorityValues["ПДн"] = "high"; // Есть деньги — строим полноценную ИСПДн
+}
+
+// 6. Аудит (Audit Frequency)
+if (auditFrequency === "never" || auditFrequency === "rare") {
+    priorityValues["Риски"] = "high";
+    priorityValues["Уязвимости"] = "high";
+    priorityValues["ПДн"] = "high"; // Отсутствие аудита по ПДн — риск внезапного штрафа
+}
+if (auditFrequency === "regular") {
+    priorityValues["Инциденты"] = "high";
+}
+
+// 7. Доступность (RTO)
+if (availabilityRTO === "minutes") {
+    priorityValues["Инциденты"] = "high";
+    priorityValues["Риски"] = "high"; 
+}
+
+// 8. Осведомленность персонала (Awareness)
+if (staffAwareness === "low" || staffAwareness === "medium") {
+    priorityValues["Обучение"] = "high";
+    priorityValues["Доступы"] = "high"; 
+    priorityValues["ПДн"] = "high"; // Персонал — главный источник утечек ПДн (случайная отправка не туда)
+}
+ 
+
+const selectedBlocks = Array.from(document.querySelectorAll('#general-blockForm input[name="block"]:checked')).map(el => el.value);
+if (selectedBlocks.length === 0) {
+  alert("Выберите хотя бы одну категорию.");
+  return;
+}
+
+generalFilteredQuestions = generalAllQuestions
+  .filter(q => selectedBlocks.includes(q.block))
+  .map(q => {
+    const newQ = { ...q, values: [...q.values] }; 
+
+    const pr = priorityValues[q.block] || "medium";
+
+    let mediumOffset = 0;
+    let lowOffset = 0;
+    if (pr === 'high') {
+      mediumOffset = -2;
+      lowOffset = -2;
+    } else if (pr === 'low') {
+      mediumOffset = 2;
+      lowOffset = 2;
+    }
+
+    const originalMid = q.values[1];
+    const originalLow = q.values[2];
+
+    newQ.values = newQ.values.map((val, idx) => {
+      if (idx === 1) return Math.max(0, val + mediumOffset);
+      if (idx === 2) return Math.max(0, val + lowOffset);
+      return val;
+    });
+
+    const originalRisk = questionRisks[q.id] || {};
+    const originalReco = questionRecommendationsDetails[q.id] || {};
+    const originalEffect = questionRecommendationsEffects[q.id] || {};
+
+    newQ.adjustedRisks = {};
+    newQ.adjustedRecommendations = {};
+    newQ.adjustedEffects = {}; 
+
+    Object.entries(originalRisk).forEach(([key, value]) => {
+      const intKey = Number(key);
+      const newKey = (intKey === originalMid) ? intKey + mediumOffset :
+                     (intKey === originalLow) ? intKey + lowOffset :
+                     intKey;
+      newQ.adjustedRisks[newKey] = value;
+    });
+
+    Object.entries(originalReco).forEach(([key, value]) => {
+      const intKey = Number(key);
+      const newKey = (intKey === originalMid) ? intKey + mediumOffset :
+                     (intKey === originalLow) ? intKey + lowOffset :
+                     intKey;
+      newQ.adjustedRecommendations[newKey] = value;
+    });
+
+    Object.entries(originalEffect).forEach(([key, value]) => {
+      const intKey = Number(key);
+      const newKey = (intKey === originalMid) ? intKey + mediumOffset :
+                     (intKey === originalLow) ? intKey + lowOffset :
+                     intKey;
+      newQ.adjustedEffects[newKey] = value;
+    });
+
+    return newQ;
+  });
+
+if (generalFilteredQuestions.length === 0) {
+  alert("Нет вопросов для выбранных категорий.");
+  return;
+}
+
+document.querySelector('.logo-top-right').classList.add('no-animation');
+document.getElementById("general-selector").style.display = "none";
+const generalContainer = document.getElementById("general-container");
+generalContainer.style.display = "block";
+generalContainer.classList.remove("fade-in-block");
+void generalContainer.offsetWidth;
+generalContainer.classList.add("fade-in-block");
+document.getElementById("general-quiz").style.display = "block";
+generalRenderQuestion();
+    }
+
+    function generalRenderQuestion() {
+  const q = generalFilteredQuestions[generalCurrent];
+  const questionTitle = document.getElementById("general-question");
+  const optionsContainer = document.getElementById("general-options");
+  document.querySelector('.logo-top-right').style.display = 'none';
+  document.getElementById("general-nextBtn").style.display = "none";
+
+  questionTitle.textContent = q.title;
+  
+
+const statusEl = document.getElementById("question-status");
+const X = generalCurrent + 1;
+const Y = generalFilteredQuestions.length;
+statusEl.textContent = `${X}/${Y}`;
+
+
+  optionsContainer.innerHTML = "";
+  q.options.forEach((opt, i) => {
+    const div = document.createElement("div");
+    div.className = "option-card";
+    div.textContent = opt;
+div.onclick = () => {
+  generalSelectOption(div, q.values[i], q.block, q.id);
+  generalNext();
+};
+    if (generalAnswers[generalCurrent] && generalAnswers[generalCurrent].value === q.values[i]) {
+      div.classList.add("selected");
+    }
+    optionsContainer.appendChild(div);
+  });
+
+  document.getElementById("general-prevBtn").style.display = generalCurrent > 0 ? "inline-block" : "none";
+  generalUpdateProgress();
+  questionTitle.classList.remove("fade-in-question");
+  optionsContainer.classList.remove("fade-in-question");
+  void questionTitle.offsetWidth;
+  void optionsContainer.offsetWidth;
+  questionTitle.classList.add("fade-in-question");
+  optionsContainer.classList.add("fade-in-question");
+  
+  let lastLabel = document.getElementById("last-question-label");
+if (generalCurrent === generalFilteredQuestions.length - 1) {
+  const lastLabel = document.createElement("div");
+  lastLabel.id = "last-question-label";
+  lastLabel.textContent = "Последний вопрос";
+  lastLabel.style.marginTop = "12px";
+  lastLabel.style.color = "#ef4444";
+  lastLabel.style.fontWeight = "500";
+  lastLabel.style.textAlign = "center";
+  lastLabel.style.pointerEvents = "none";
+  optionsContainer.appendChild(lastLabel);
+}
+
+if (generalCurrent === generalFilteredQuestions.length - 1) {
+  lastLabel.textContent = "Последний вопрос";
+  lastLabel.style.display = "block";
+} else {
+  lastLabel.style.display = "none";
+}
+}
+
+    function generalSelectOption(element, value, block, id) {
+      document.querySelectorAll("#general-options .option-card").forEach(opt => opt.classList.remove("selected"));
+      element.classList.add("selected");
+      generalAnswers[generalCurrent] = { id: id, value: value, block: block };
+    }
+    function generalNext() {
+      if (!generalAnswers[generalCurrent]) {
+        alert("Выберите вариант ответа.");
+        return;
+      }
+      const answer = generalAnswers[generalCurrent];
+      if (!generalBlockScores[answer.block]) {
+        generalBlockScores[answer.block] = 0;
+        generalBlockCounts[answer.block] = 0;
+      }
+      generalBlockScores[answer.block] += answer.value;
+      generalBlockCounts[answer.block] += 1;
+      generalCurrent++;
+      if (generalCurrent < generalFilteredQuestions.length) {
+        generalRenderQuestion();
+      } else {
+        generalShowResult();
+      }
+    }
+    
+    function generalPrev() {
+      if (generalCurrent > 0) {
+        generalCurrent--;
+        const prevAnswer = generalAnswers[generalCurrent];
+        generalBlockScores[prevAnswer.block] -= prevAnswer.value;
+        generalBlockCounts[prevAnswer.block] -= 1;
+        generalRenderQuestion();
+      }
+    }
+
+    function generalUpdateProgress() {
+      const percent = (generalCurrent / generalFilteredQuestions.length) * 100;
+      document.getElementById("general-progress").style.width = percent + "%";
+    }
+
+    function generalShowResult() {
+        const projectTitle = window.generalProjectName || "Без названия";
+        const today = new Date();
+        const formattedDate = today.toLocaleDateString("ru-RU");
+        
+        const titleDiv = document.createElement("div");
+        titleDiv.id = "pdf-project-title";
+        
+        
+ 
+        
+        
+        const menuButton = document.querySelector("#general-container .back-button");
+        menuButton.insertAdjacentElement("afterend", titleDiv);
+
+      document.getElementById("general-quiz").style.display = "none";
+      document.getElementById("general-nextBtn").style.display = "none";
+      document.getElementById("general-prevBtn").style.display = "none";
+      document.querySelector("#general-container .progress-bar").style.display = "none";
+      document.getElementById("final-buttons-row").style.display = "flex";
+
+      const totalScore = generalAnswers.reduce((sum, ans) => sum + ans.value, 0);
+      const percent = (((totalScore / (generalFilteredQuestions.length * 5)) / 5) * 100).toFixed(1);
+
+      const resultBlock = document.getElementById("general-result");
+      
+      
+      resultBlock.innerHTML = `
+    <div class="result-card-outline">
+        <div>
+            <div style="font-size: 42px; font-weight: 700; margin-top: -3px; margin-bottom: 20px;">${percent}%</div>
+            <div class="label">Уровень зрелости ИБ</div>
+        </div>
+    </div>`;
+
+      let glowColor = "#10b981"; 
+     if (percent < 40) glowColor = "#ef4444";
+     else if (percent < 80) glowColor = "#facc15";
+     
+     // Базовый цвет для рамки (мы добавим прозрачность)
+     let baseBorderColor = glowColor;
+
+     if (glowColor === "#ef4444") {
+
+         resultBlock.style.background = "linear-gradient(to right, rgba(239, 68, 68, 0.4), rgba(248, 113, 113, 0.4))";
+     } else if (glowColor === "#facc15") {
+
+         resultBlock.style.background = "linear-gradient(to right, rgba(245, 158, 11, 0.4), rgba(250, 204, 21, 0.4))";
+     } else {
+
+         resultBlock.style.background = "linear-gradient(to right, rgba(16, 185, 129, 0.4), rgba(110, 231, 183, 0.4))";
+     }
+
+     if (baseBorderColor === "#ef4444") {
+        resultBlock.style.borderColor = "rgba(239, 68, 68, 0.5)";
+     } else if (baseBorderColor === "#facc15") {
+        resultBlock.style.borderColor = "rgba(250, 204, 21, 0.5)";
+     } else {
+        resultBlock.style.borderColor = "rgba(16, 185, 129, 0.5)";
+     }
+
+     resultBlock.style.borderWidth = "1px"; 
+     resultBlock.style.borderStyle = "solid";
+
+     resultBlock.style.boxShadow = `0 4px 12px ${baseBorderColor}40`; // Используем HEX с альфа-каналом (40 = ~25% непрозрачности)
+     resultBlock.style.display = "block";
+
+if (percent < 100) {
+  document.getElementById("general-graph-and-text-block").style.display = "flex";
+  document.getElementById("risk-map-and-matrix-block").style.display = "flex";
+  document.getElementById("general-riskmap-block").style.display = "block";
+  document.getElementById("risk-registry-box").style.display = "block";
+  document.getElementById("recommendations-box").style.display = "block";
+  document.getElementById("question-status").style.display = "none";
+
+} else {
+  document.getElementById("general-graph-and-text-block").style.display = "none";
+  document.getElementById("risk-map-and-matrix-block").style.display = "none";
+  document.getElementById("general-riskmap-block").style.display = "none";
+  document.getElementById("risk-registry-box").style.display = "none";
+  document.getElementById("recommendations-box").style.display = "none";
+  document.querySelector('button[onclick="downloadExcelFromRisks()"]').style.display = "none";
+  document.querySelector('button[onclick="downloadRecommendations()"]').style.display = "none";
+  document.querySelector('button[onclick="downloadPDF()"]').style.display = "none";
+  document.getElementById("question-status").style.display = "none";
+}
+
+      let explanationText = "";
+function getBarGradient(ctx, value) {
+  // Функция для создания линейного градиента (используется для яркой окантовки)
+  const gradient = ctx.createLinearGradient(0, 0, 0, 100);
+  if (value < 40) {
+    gradient.addColorStop(0, "#ef4444");
+    gradient.addColorStop(1, "#f87171");
+  } else if (value < 80) {
+    gradient.addColorStop(0, "#f59e0b");
+    gradient.addColorStop(1, "#facc15");
+  } else {
+    gradient.addColorStop(0, "#10b981");
+    gradient.addColorStop(1, "#6ee7b7");
+  }
+  return gradient;
+}
+
+// НОВАЯ ФУНКЦИЯ: возвращает полупрозрачный цвет для заливки (альфа 0.2)
+function getSemiTransparentColor(value) {
+  // Приводим базовые цвета к формату RGBA с альфа-каналом 0.2
+  if (value < 40) {
+    // Красный: #ef4444 -> rgba(239, 68, 68, 0.2)
+    return "rgba(239, 68, 68, 0.2)"; 
+  } else if (value < 80) {
+    // Желтый: #f59e0b -> rgba(245, 158, 11, 0.2)
+    return "rgba(245, 158, 11, 0.2)"; 
+  } else {
+    // Зеленый: #10b981 -> rgba(16, 185, 129, 0.2)
+    return "rgba(16, 185, 129, 0.2)"; 
+  }
+}
+
+// ... (Расчет данных остается без изменений) ...
+const chartLabels = [];
+const chartValues = [];
+Object.keys(generalBlockScores).forEach(block => {
+  const avg = generalBlockScores[block] / generalBlockCounts[block];
+  chartLabels.push(block);
+  chartValues.push(Math.round((avg / 25) * 100));
+});
+
+// Инициализация контекста и данных
+const ctx = document.getElementById("general-chartCanvas").getContext("2d");
+const blockLabels = Object.keys(generalBlockScores);
+const blockData = blockLabels.map(block => {
+  const avg = generalBlockScores[block] / generalBlockCounts[block];
+  // Масштабирование данных для расчета цвета
+  return ((avg / 5) / 5) * 100;
+});
+
+// Получаем градиенты для окантовки
+const blockColors = blockData.map(value => getBarGradient(ctx, value));
+
+// Получаем полупрозрачные цвета для заливки
+const blockBackgrounds = blockData.map(value => getSemiTransparentColor(value));
+
+// !!! Инициализация/Обновление графика Chart.js !!!
+if (generalChartInstance) {
+    generalChartInstance.destroy(); // Уничтожаем старый экземпляр, если он есть
+}
+
+generalChartInstance = new Chart(ctx, {
+  type: 'bar',
+  data: {
+    labels: blockLabels,
+    datasets: [{
+      label: 'Оценка зрелости по блоку',
+      data: blockLabels.map(b => Math.round((generalBlockScores[b] / generalBlockCounts[b]) / 25 * 100)),
+      
+      // === ИЗМЕНЕНИЯ ДЛЯ ОТОБРАЖЕНИЯ ПОЛУПРОЗРАЧНОЙ ЗАЛИВКИ И ОКАНТОВКИ ===
+      
+      // 1. Устанавливаем фон столбца в полупрозрачный цвет
+      backgroundColor: blockBackgrounds, 
+      
+      // 2. Устанавливаем цвет окантовки (градиент)
+      borderColor: blockColors, 
+      
+      // 3. Делаем окантовку видимой (2px)
+      borderWidth: 1, 
+      
+      // Гарантирует, что окантовка будет вокруг всего столбца
+      borderSkipped: false,
+      
+      // Добавляем небольшое скругление углов
+      borderRadius: 4, 
+      // ================================================
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    scales: {
+      y: {
+        min: 0,
+        max: 100,
+        ticks: {
+          callback: v => v + "%",
+          color: '#e5e7eb'
+        },
+
+        grid: {
+          color: 'rgba(255, 255, 255, 0.1)',
+          drawBorder: false
+        }
+      },
+      x: {
+
+        ticks: {
+          color: '#e5e7eb'
+        },
+
+        grid: {
+          color: 'rgba(255, 255, 255, 0.1)',
+          drawBorder: false
+        }
+      }
+    },
+    plugins: {
+      legend: { display: false }
+    }
+  }
+});
+
+const individualRiskContainer = document.getElementById("general-individual-risks-content");
+individualRiskContainer.innerHTML = "";
+
+individualRisks = []; 
+
+
+const blockPriorityMap = {
+ "Политики": 9,
+ "Риски": 9, 
+ "Активы": 7,
+ "Инциденты": 8, 
+ "Доступы": 8, 
+ "Защита": 7,
+ "Уязвимости": 6, 
+ "Аудиты": 5, 
+ "Обучение": 4,
+ "ПДн": 9
+};
+
+
+const selectedBlockCount = Object.keys(generalBlockCounts).length;
+const maxImpactWeight = selectedBlockCount * 12;
+
+const risksForCards = [];
+
+generalAnswers.forEach(ans => {
+  const question = generalFilteredQuestions.find(q => q.id === ans.id);
+  const [max, mid, min] = question.values;
+
+  if (ans.value === mid || ans.value === min) {
+    const riskText = question.adjustedRisks?.[ans.value];
+    if (riskText) {
+      const probability = 100 - 15 - (ans.value * 4);
+      const blockPriority = blockPriorityMap[question.block] || 2;
+      const severity = blockPriority * 10;
+      const impact = Math.min(100, (probability * severity) / 100);
+      const dangerScore = (impact * generalFilteredQuestions.length) + probability;
+      const maxDangerScore = (100 * generalFilteredQuestions.length) + 100;
+      const redThreshold = maxDangerScore * 0.4;
+      const yellowThreshold = maxDangerScore * 0.15;
+
+      let priorityLabel = "";
+      if (dangerScore > redThreshold) {
+        priorityLabel = '<strong style="color: #ef4444;">Высокий</strong>';
+      } else if (dangerScore > yellowThreshold) {
+        priorityLabel = '<strong style="color: #facc15;">Средний</strong>';
+      } else {
+        priorityLabel = '<strong style="color: #10b981;">Низкий</strong>';
+      }
+
+      individualRisks.push({
+        id: ans.id,
+        risk: riskText,
+        block: question.block,
+        probability,
+        impact
+      });
+
+      risksForCards.push({
+        block: question.block,
+        riskText,
+        probability,
+        impact,
+        dangerScore,     
+        priorityLabel
+      });
+    }
+  }
+});
+
+risksForCards.sort((a, b) => b.dangerScore - a.dangerScore);
+risksForCards.forEach(risk => {
+  const riskWrapper = document.createElement("div");
+  riskWrapper.className = "white-box";
+
+  const riskDiv = document.createElement("div");
+  riskDiv.className = "individual-risk-card";
+  riskDiv.innerHTML = `
+    <div class="individual-risk-card recommendation-text">
+      <div style="font-weight: 600; font-size: 14px; margin-bottom: 6px;">${risk.block}</div>
+      <div style="font-size: 14px;">${risk.riskText}</div>
+
+      <div class="effect-container">
+        <div style="font-size: 12px; margin-top: 6px;">
+          Вероятность риска: <strong>${risk.probability.toFixed(1)}%</strong><br>
+          Влияние риска: <strong>${risk.impact.toFixed(1)}%</strong>
+        </div>
+      </div>
+
+      <div class="effect-container" style="font-size: 14px;">
+        <strong>Приоритет:</strong> ${risk.priorityLabel}
+      </div>
+    </div>
+  `;
+  riskWrapper.appendChild(riskDiv);
+  individualRiskContainer.appendChild(riskWrapper);
+});
+
+const individualRecommendations = [];
+generalAnswers.forEach(ans => {
+  const question = generalFilteredQuestions.find(q => q.id === ans.id);
+  const valueKey = Number(ans?.value);
+  const [max, mid, min] = question.values;
+  if (ans.value === mid || ans.value === min) {
+    const recText = question.adjustedRecommendations?.[ans.value];
+    if (recText) {
+      individualRecommendations.push({ id: ans.id, block: question.block, recommendation: recText });
+    }
+  }
+});
+
+actionPlan = [];
+const totalQuestionsCount = generalFilteredQuestions.length;
+let totalRawForecastGain = 0;
+const forecastGainParts = [];
+
+individualRecommendations.forEach(rec => {
+  const ans = generalAnswers.find(a => a.id === rec.id);
+  const valueKey = Number(ans?.value);
+  const question = generalFilteredQuestions.find(q => q.id === rec.id);
+  const [maxValue] = question.values;
+  const questionScoreNorm = ans.value / maxValue;
+  const blockAvg = generalBlockScores[question.block] / generalBlockCounts[question.block];
+  const blockMaturity = blockAvg / 25;
+  const probability = 100 - 15 - (ans.value * 4);
+
+const blockPriorityMap = {
+ "Политики": 9,
+ "Риски": 9, 
+ "Активы": 7,
+ "Инциденты": 8, 
+ "Доступы": 8, 
+ "Защита": 7,
+ "Уязвимости": 6, 
+ "Аудиты": 5, 
+ "Обучение": 4,
+ "ПДн": 9
+};
+
+
+  const priority = blockPriorityMap[question.block] || 2;
+  const severity = priority * 10;
+  const impact = Math.min(100, (probability * severity) / 100);
+
+  const priorityScore = 0.25 * (1 - blockMaturity) +
+                        0.35 * (1 - questionScoreNorm) +
+                        0.25 * (probability / 100) +
+                        0.15 * (impact / 100);
+
+  const maturityGain = ((1 - blockMaturity) * 100) / generalBlockCounts[question.block];
+  const overallMaturityBoost = ((1 - blockMaturity) * 100) / totalQuestionsCount;
+
+  let rawForecastGain = 0;
+  const before = blockMaturity * 100;
+  const after = blockMaturity * 100 + parseFloat(maturityGain);
+
+  if (before < 40 && after >= 40) {
+    rawForecastGain += priority * 5;
+  }
+
+  const relatedRisk = individualRisks.find(risk => risk.id === rec.id);
+  let dangerScore = 0;
+  if (relatedRisk) {
+    dangerScore = relatedRisk.probability * relatedRisk.impact;
+  }
+
+  const dangerImpactFactor = 0.005;
+  const dangerContribution = dangerScore * dangerImpactFactor;
+
+  rawForecastGain += parseFloat(overallMaturityBoost) + dangerContribution;
+
+  forecastGainParts.push({ id: rec.id, rawGain: rawForecastGain });
+  totalRawForecastGain += rawForecastGain;
+
+  const effectText = question.adjustedEffects?.[valueKey] || "Ожидаемый эффект не определён.";
+
+  actionPlan.push({
+    id: rec.id,
+    block: question.block,
+    recommendation: rec.recommendation,
+    priorityScore,
+    probability: probability.toFixed(0),
+    impact: impact.toFixed(1),
+    maturity: Math.round(blockMaturity * 100),
+    value: ans.value,
+    maxValue,
+    maturityGain: maturityGain.toFixed(1),
+    overallMaturityBoost: overallMaturityBoost.toFixed(2),
+    forecastGain: 0,
+    effectText 
+  });
+});
+
+const baseSuccessForecast = parseFloat(document.getElementById("general-success-score")?.dataset?.base || "50");
+const availableBoost = Math.max(0, 100 - baseSuccessForecast);
+const normalizationRatio = totalRawForecastGain > 0 ? availableBoost / totalRawForecastGain : 0;
+
+actionPlan.forEach(item => {
+  const raw = forecastGainParts.find(r => r.id === item.id)?.rawGain || 0;
+  const adjusted = raw * normalizationRatio;
+  item.forecastGain = adjusted.toFixed(1);
+});
+
+const recContainer = document.getElementById("general-individual-recommendations-content");
+recContainer.innerHTML = "";
+
+const recommendationsWithPriority = actionPlan.map(item => {
+  const relatedRisk = individualRisks.find(risk => risk.id === item.id);
+
+  let priorityLabel = "Низкий";
+  let priorityColor = "#10b981";
+  let dangerScore = 0;
+
+  if (relatedRisk) {
+    const probability = relatedRisk.probability;
+    const impact = relatedRisk.impact;
+    dangerScore = (impact * generalFilteredQuestions.length) + probability;
+
+    const maxDangerScore = (100 * generalFilteredQuestions.length) + 100;
+    const redThreshold = maxDangerScore * 0.4;
+    const yellowThreshold = maxDangerScore * 0.15;
+
+    if (dangerScore > redThreshold) {
+      priorityLabel = "Высокий";
+      priorityColor = "#ef4444";
+    } else if (dangerScore > yellowThreshold) {
+      priorityLabel = "Средний";
+      priorityColor = "#facc15";
+    }
+  }
+
+  return {
+    ...item,
+    dangerScore,
+    priorityLabel,
+    priorityColor
+  };
+});
+
+recommendationsWithPriority.sort((a, b) => b.dangerScore - a.dangerScore);
+
+recommendationsWithPriority.forEach(item => {
+  const wrapper = document.createElement("div");
+  wrapper.className = "white-box";
+
+  const div = document.createElement("div");
+  div.style.marginBottom = "16px";
+
+  div.innerHTML = `
+    <div class="individual-risk-card recommendation-text">
+      <strong>${item.block}</strong><br>
+      <strong>Нужно сделать:</strong> ${item.recommendation}<br>
+      <div class="effect-container">
+        <strong>Ожидаемый эффект:</strong><br>
+        ${item.effectText}
+      </div>
+      <div class="effect-container" style="font-size: 14px; margin-top: 6px;">
+        <strong>Приоритет:</strong>
+        <strong style="color: ${item.priorityColor};">${item.priorityLabel}</strong>
+      </div>
+    </div>
+  `;
+
+  wrapper.appendChild(div);
+  recContainer.appendChild(wrapper);
+});   
+
+      const scatterData = [];
+      individualRisks.forEach(risk => {
+        const answer = generalAnswers.find(a => a.id === risk.id);
+        const question = generalFilteredQuestions.find(q => q.id === risk.id);
+        const value = answer.value;
+        const probability = 100 - 15 - (value * 4);
+        
+
+const blockPriorityMap = {
+ "Политики": 9,
+ "Риски": 9, 
+ "Активы": 7,
+ "Инциденты": 8, 
+ "Доступы": 8, 
+ "Защита": 7,
+ "Уязвимости": 6, 
+ "Аудиты": 5, 
+ "Обучение": 4,
+ "ПДн": 9
+};
+
+
+        
+const priority = blockPriorityMap[question.block] || 2;
+const severity = priority * 10; 
+const impact = Math.min(100, (probability * severity) / 100);
+
+scatterData.push({ 
+  x: probability, 
+  y: impact, 
+  label: risk.risk, 
+  block: question.block 
+});
+      });
+
+const maxDangerousRisk = scatterData.reduce((max, curr) => { 
+  const currDangerScore = curr.x * curr.y;
+  const maxDangerScore = max.x * max.y;
+  return currDangerScore > maxDangerScore ? curr : max;
+}, scatterData[0]);
+
+const avgProbability = maxDangerousRisk.x.toFixed(1);
+const totalImpact = maxDangerousRisk.y.toFixed(1);
+
+const riskBlock1 = document.getElementById("risk-probability-block");
+const riskBlock2 = document.getElementById("risk-impact-block");
+
+riskBlock1.style.display = "flex";
+riskBlock2.style.display = "flex";
+
+riskBlock1.style.justifyContent = "center"; 
+riskBlock1.style.alignItems = "center";   
+riskBlock2.style.justifyContent = "center"; 
+riskBlock2.style.alignItems = "center";    
+
+
+riskBlock1.innerHTML = `
+    <div class="result-card-outline">
+        <div class="inner-result-content">
+            <div style="font-size:42px; font-weight:700; margin-top:-3px;">${avgProbability}%</div>
+            <div class="label">Вероятность критического риска ИБ</div>
+        </div>
+    </div>`;
+
+riskBlock1.style.textAlign = "center"; 
+
+
+riskBlock2.innerHTML = `
+    <div class="result-card-outline">
+        <div class="inner-result-content">
+            <div style="font-size:42px; font-weight:700; margin-top:-3px;">${totalImpact}%</div>
+            <div class="label">Влияние критического риска ИБ</div>
+        </div>
+    </div>`;
+
+riskBlock2.style.textAlign = "center";
+
+let riskColor1 = (avgProbability > 60) ? "#ef4444" : (avgProbability > 35 ? "#f59e0b" : "#10b981");
+let riskColor2 = (totalImpact > 40) ? "#ef4444" : (totalImpact > 25 ? "#f59e0b" : "#10b981");
+
+const alpha = 0.4; // Установим уровень прозрачности (40% непрозрачности)
+
+// --- Настройка riskBlock1 ---
+if (riskColor1 === "#ef4444") {
+    // Красный (rgba(239, 68, 68, 0.4) до rgba(248, 113, 113, 0.4))
+    riskBlock1.style.background = `linear-gradient(to right, rgba(239, 68, 68, ${alpha}), rgba(248, 113, 113, ${alpha}))`;
+} else if (riskColor1 === "#f59e0b") {
+    // Оранжевый (rgba(245, 158, 11, 0.4) до rgba(250, 204, 21, 0.4))
+    riskBlock1.style.background = `linear-gradient(to right, rgba(245, 158, 11, ${alpha}), rgba(250, 204, 21, ${alpha}))`;
+} else {
+    // Зеленый (rgba(16, 185, 129, 0.4) до rgba(110, 231, 183, 0.4))
+    riskBlock1.style.background = `linear-gradient(to right, rgba(16, 185, 129, ${alpha}), rgba(110, 231, 183, ${alpha}))`;
+}
+// ???? Установка окантовки для riskBlock1
+riskBlock1.style.borderStyle = "solid";
+riskBlock1.style.borderWidth = "1px";
+riskBlock1.style.borderColor = riskColor1; 
+riskBlock1.style.boxShadow = "none";
+
+
+// --- Настройка riskBlock2 ---
+if (riskColor2 === "#ef4444") {
+    // Красный (rgba(239, 68, 68, 0.4) до rgba(248, 113, 113, 0.4))
+    riskBlock2.style.background = `linear-gradient(to right, rgba(239, 68, 68, ${alpha}), rgba(248, 113, 113, ${alpha}))`;
+} else if (riskColor2 === "#f59e0b") {
+    // Оранжевый (rgba(245, 158, 11, 0.4) до rgba(250, 204, 21, 0.4))
+    riskBlock2.style.background = `linear-gradient(to right, rgba(245, 158, 11, ${alpha}), rgba(250, 204, 21, ${alpha}))`;
+} else {
+    // Зеленый (rgba(16, 185, 129, 0.4) до rgba(110, 231, 183, 0.4))
+    riskBlock2.style.background = `linear-gradient(to right, rgba(16, 185, 129, ${alpha}), rgba(110, 231, 183, ${alpha}))`;
+}
+// ???? Установка окантовки для riskBlock2
+riskBlock2.style.borderStyle = "solid";
+riskBlock2.style.borderWidth = "1px";
+riskBlock2.style.borderColor = riskColor2; 
+riskBlock2.style.boxShadow = "none";
+
+
+const maxY = Math.max(...scatterData.map(d => d.y)) * 1.1;
+const maxPriorityScore = (100 * totalQuestionsCount) + 100;
+const redThreshold = maxPriorityScore * 0.4;
+const yellowThreshold = maxPriorityScore * 0.15;
+const scatterColors = scatterData.map(point => {
+const probability = point.x;
+const impact = point.y;
+const priorityScore = (impact * totalQuestionsCount) + probability;
+
+    if (priorityScore > redThreshold) {
+        return "#ef4444";
+    } else if (priorityScore > yellowThreshold) {
+        return "#facc15";
+    } else {
+        return "#10b981";
+    }
+});
+
+
+
+function renderSecurityRiskTooltip(context) {
+    const tooltipModel = context.tooltip;
+    let tooltipEl = document.getElementById('chartjs-security-tooltip');
+
+
+    if (!tooltipEl) {
+        tooltipEl = document.createElement('div');
+        tooltipEl.id = 'chartjs-security-tooltip';
+        document.body.appendChild(tooltipEl);
+    }
+
+
+    if (tooltipModel.opacity === 0) {
+        tooltipEl.style.opacity = 0;
+        return;
+    }
+
+
+    if (tooltipModel.body && tooltipModel.dataPoints.length > 0) {
+        let allRisksHtml = '';
+        const dataPoints = tooltipModel.dataPoints;
+
+
+        const commonPoint = dataPoints[0].raw;
+        
+
+        allRisksHtml += `
+            <div class="tooltip-header" style="font-weight: bold; margin-bottom: 5px; color: #a855f7;">
+                <span style="font-size: 1.1em;">Риски в блоке "${commonPoint.block}"</span>
+            </div>
+            <div class="tooltip-footer-info" style="font-size: 13px; margin-bottom: 8px;">
+                Вероятность: <span style="font-weight: bold;">${commonPoint.x.toFixed(1)}%</span> / Влияние: <span style="font-weight: bold;">${commonPoint.y.toFixed(1)}%</span>
+            </div>
+            <hr style="border-top: 1px solid #444; margin: 5px 0;">
+        `;
+
+
+        dataPoints.forEach((dataPoint, index) => {
+            const risk = dataPoint.raw;
+
+            allRisksHtml += `
+                <p class="tooltip-body-text" style="margin: 5px 0; white-space: normal; word-wrap: break-word;">
+                    ${dataPoints.length > 1 ? `${index + 1}. ` : ''} ${risk.label}
+                </p>
+            `;
+        });
+        
+        tooltipEl.innerHTML = allRisksHtml;
+    }
+
+    const position = context.chart.canvas.getBoundingClientRect();
+
+    tooltipEl.style.opacity = 1;
+    tooltipEl.style.position = 'absolute';
+    tooltipEl.style.left = `${position.left + window.scrollX + tooltipModel.caretX}px`;
+    tooltipEl.style.top = `${position.top + window.scrollY + tooltipModel.caretY}px`;
+    tooltipEl.style.zIndex = '1000';
+    tooltipEl.style.pointerEvents = 'none';
+}
+
+
+
+
+new Chart(document.getElementById("general-riskScatter").getContext("2d"), {
+    type: 'scatter',
+data: {
+datasets: [{
+label: 'Риски ИБ',
+ data: scatterData,
+// 1. Точки чуть больше (8px)
+ pointRadius: 8, 
+// 2. Цвет окантовки (используем исходные цвета)
+borderColor: scatterColors, 
+// 3. Толщина окантовки
+borderWidth: 2, 
+// 4. Полупрозрачная заливка: добавляем '99' (60% непрозрачности) к каждому HEX-коду
+backgroundColor: scatterColors.map(color => color + '99')
+}]
+},
+options: {
+responsive: true,
+animation: {
+duration: 500
+},
+scales: {
+x: {
+min: 0,
+max: 100,
+ title: { display: true, text: 'Вероятность (%)', color: '#6B7280' },
+grid: {
+color: 'rgba(255, 255, 255, 0.1)',
+drawBorder: false
+},
+ticks: {
+color: '#e5e7eb'
+}
+},
+y: {
+ min: 0,
+max: maxY,
+title: { display: true, text: 'Влияние', color: '#6B7280' },
+grid: {
+color: 'rgba(255, 255, 255, 0.1)',
+drawBorder: false
+ },
+ticks: {
+color: '#e5e7eb'
+}
+}
+},
+plugins: {
+legend: {
+display: false
+},
+tooltip: {
+enabled: false,
+ external: renderSecurityRiskTooltip
+}
+}
+}
+});
+
+const matrixContainer = document.getElementById("general-risk-block-matrix");
+matrixContainer.innerHTML = "";
+const blockRiskSummary = {};
+scatterData.forEach(point => {
+  const block = point.block;
+  if (!blockRiskSummary[block]) {
+    blockRiskSummary[block] = {
+      totalProb: 0,
+      totalImp: 0,
+      count: 0,
+      maxProb: 0,
+      maxImp: 0
+    };
+  }
+  blockRiskSummary[block].totalProb += point.x;
+  blockRiskSummary[block].totalImp += point.y;
+  blockRiskSummary[block].count += 1;
+  blockRiskSummary[block].maxProb = Math.max(blockRiskSummary[block].maxProb, point.x);
+  blockRiskSummary[block].maxImp = Math.max(blockRiskSummary[block].maxImp, point.y);
+});
+
+
+Object.entries(blockRiskSummary)
+  .map(([block, data]) => {
+const blockPriorityMap = {
+ "Политики": 9,
+ "Риски": 9, 
+ "Активы": 7,
+ "Инциденты": 8, 
+ "Доступы": 8, 
+ "Защита": 7,
+ "Уязвимости": 6, 
+ "Аудиты": 5, 
+ "Обучение": 4,
+ "ПДн": 9
+};
+
+
+
+    const avgProb = data.totalProb / data.count;
+    const avgImpact = data.totalImp / data.count;
+    const maxProb = data.maxProb;
+    const maxImpact = data.maxImp;
+    const blockPriority = blockPriorityMap[block] || 2;
+
+    const colorScore = (
+      ((avgProb + avgImpact) / 2) * 0.6 +
+      ((maxProb + maxImpact) / 2) * 0.4
+    );
+
+    const maxColorScore = (100 * 0.6 + 100 * 0.4);
+    const redThreshold = maxColorScore * 0.4;
+    const yellowThreshold = maxColorScore * 0.15;
+
+    let riskClass = "risk-low";
+    if (colorScore > redThreshold) {
+      riskClass = "risk-high";
+    } else if (colorScore > yellowThreshold) {
+      riskClass = "risk-medium";
+    }
+
+    return {
+      block,
+      data,
+      riskClass,
+      combinedScore: colorScore * blockPriority
+    };
+  })
+.sort((a, b) => {
+  const colorOrder = { "risk-high": 3, "risk-medium": 2, "risk-low": 1 };
+
+  if (colorOrder[b.riskClass] !== colorOrder[a.riskClass]) {
+    return colorOrder[b.riskClass] - colorOrder[a.riskClass];
+  }
+  const aScore = a.data.maxProb + a.data.totalImp;
+  const bScore = b.data.maxProb + b.data.totalImp;
+
+  return bScore - aScore;
+})
+  .forEach(({ block, data, riskClass }) => {
+    const avgProb = data.totalProb / data.count;
+    const avgImpact = data.totalImp / data.count;
+    const maxProb = data.maxProb;
+    const maxImpact = data.maxImp;
+
+
+const blockPriorityMap = {
+ "Политики": 9,
+ "Риски": 9, 
+ "Активы": 7,
+ "Инциденты": 8, 
+ "Доступы": 8, 
+ "Защита": 7,
+ "Уязвимости": 6, 
+ "Аудиты": 5, 
+ "Обучение": 4,
+ "ПДн": 9
+};
+
+
+
+    const blockPriority = blockPriorityMap[block] || 2;
+
+    const colorScore = (
+      ((avgProb + avgImpact) / 2) * 0.6 +
+      ((maxProb + maxImpact) / 2) * 0.4
+    );
+
+let backgroundStyle;
+let borderColor;
+const alpha = 0.4; // Уровень прозрачности для фона (40% непрозрачности)
+const borderAlpha = 0.8; // Уровень непрозрачности для обводки (80% непрозрачности)
+
+// 1. Определение фона и цвета обводки в зависимости от riskClass
+if (riskClass === "risk-high") {
+    // Красный
+    backgroundStyle = `linear-gradient(to right, rgba(239, 68, 68, ${alpha}), rgba(248, 113, 113, ${alpha}))`;
+    borderColor = `rgba(239, 68, 68, ${borderAlpha})`; 
+} else if (riskClass === "risk-medium") {
+    // Оранжевый
+    backgroundStyle = `linear-gradient(to right, rgba(245, 158, 11, ${alpha}), rgba(250, 204, 21, ${alpha}))`;
+    borderColor = `rgba(245, 158, 11, ${borderAlpha})`;
+} else {
+    // Зеленый (Низкий риск)
+    backgroundStyle = `linear-gradient(to right, rgba(16, 185, 129, ${alpha}), rgba(110, 231, 183, ${alpha}))`;
+    borderColor = `rgba(16, 185, 129, ${borderAlpha})`;
+}
+
+// 2. Создание и стилизация элемента
+const cell = document.createElement("div");
+cell.className = `risk-matrix-cell ${riskClass}`; 
+
+// Применяем полупрозрачный градиент
+cell.style.background = backgroundStyle;
+
+cell.style.borderRadius = "12px";
+cell.style.padding = "12px";
+
+// Обновленная обводка: 2px, цвет соответствует блоку и полупрозрачный
+cell.style.border = `1px solid ${borderColor}`; 
+
+cell.style.boxShadow = "0 4px 8px rgba(0, 0, 0, 0.3)"; 
+cell.style.color = "white";
+cell.style.textAlign = "center";
+cell.style.overflow = "hidden";
+
+
+    cell.innerHTML = `
+        <div style="
+            /* Стили, похожие на inner-result-content */
+            background-color: rgba(15, 10, 30, 0.4); /* Чуть светлее, чтобы создать глубину */
+            padding: 12px; /* Устанавливаем padding здесь */
+            border-radius: 12px;
+            height: 100%;
+            width: 100%;
+        ">
+    <div style="font-weight: 600; font-size: 13px; margin-bottom: 3px; color: white;">${block}</div>
+    <div style="font-size: 12px; color: white;">Вероятность риска: <strong>${data.maxProb.toFixed(1)}%</strong></div>
+    <div style="font-size: 12px; color: white;">Влияние рисков: <strong>${Math.min(100, data.totalImp).toFixed(1)}%</strong></div>
+        </div>
+    `;
+
+    matrixContainer.appendChild(cell);
+});
+let totalPenalty = 0;
+
+
+const priorities = {
+ "Политики": 9,
+ "Риски": 9, 
+ "Активы": 7,
+ "Инциденты": 8, 
+ "Доступы": 8, 
+ "Защита": 7,
+ "Уязвимости": 6, 
+ "Аудиты": 5, 
+ "Обучение": 4,
+ "ПДн": 9 
+};
+    
+
+for (let block in generalBlockScores) {
+  const avg = generalBlockScores[block] / generalBlockCounts[block];
+  const maturity = (avg / 25) * 100;
+  const importance = priorities[block] || 2;
+  const penaltyFactor = 5;
+  const maturityPenalty = Math.pow(1 - maturity / 100, 1.2) * importance * penaltyFactor;
+  totalPenalty += Math.min(maturityPenalty, importance * penaltyFactor);
+}
+
+const dangerScores = individualRisks.map(r => r.probability * r.impact);
+const avgDangerScore = dangerScores.length > 0
+  ? dangerScores.reduce((a, b) => a + b, 0) / dangerScores.length
+  : 0;
+
+const normalizedRiskPenalty = Math.min(avgDangerScore * 0.05, 5);
+totalPenalty += normalizedRiskPenalty;
+
+const params = {
+  maturityLevel: document.getElementById("is-maturityLevel").value,
+  dataCriticality: document.getElementById("is-dataCriticality").value,
+  compliance: document.getElementById("is-compliance").value,
+  automation: document.getElementById("is-automation").value,
+  budgetPriority: document.getElementById("is-budgetPriority").value,
+  auditFrequency: document.getElementById("is-auditFrequency").value,
+  availabilityRTO: document.getElementById("is-availabilityRTO").value,
+  staffAwareness: document.getElementById("is-staffAwareness").value,
+};
+
+const maturityMap = {};
+for (let block in generalBlockScores) {
+  // Расчет процента зрелости по блоку (от 0 до 100)
+  maturityMap[block] = (generalBlockScores[block] / generalBlockCounts[block]) / 25 * 100;
+}
+
+// Стандартные проверки
+if (params.maturityLevel === "developing" && (maturityMap["Политики"] || 0) < 50) totalPenalty += 2; 
+
+if (params.dataCriticality === "high" && (maturityMap["Риски"] || 0) < 50) totalPenalty += 5; 
+
+if (params.compliance === "international" && (maturityMap["Инциденты"] || 0) < 50) totalPenalty += 4; 
+
+if (params.automation === "manual" && (maturityMap["Защита"] || 0) < 50) totalPenalty += 3; 
+
+if (params.budgetPriority === "high" && (maturityMap["Активы"] || 0) < 50) totalPenalty += 2; 
+
+if (params.auditFrequency === "rare" && (maturityMap["Инциденты"] || 0) < 30) totalPenalty += 5; 
+
+if (params.availabilityRTO === "minutes" && (maturityMap["Риски"] || 0) < 50) totalPenalty += 4; 
+
+if (params.staffAwareness === "low" && (maturityMap["Обучение"] || 0) < 50) totalPenalty += 3; 
+
+// --- БЛОК ПДн (Добавленная логика) ---
+
+// 1. Критичность данных + ПДн: если данные важны, а ПДн не защищены — это риск утечки.
+if (params.dataCriticality === "high" && (maturityMap["ПДн"] || 0) < 50) {
+    totalPenalty += 5; // Один из самых высоких штрафов
+}
+
+// 2. Комплаенс (Национальный/Международный): нарушение ФЗ-152 при заявленном комплаенсе.
+if ((params.compliance === "national" || params.compliance === "international") && (maturityMap["ПДн"] || 0) < 60) {
+    totalPenalty += 4; 
+}
+
+// 3. Низкий бюджет: если бюджет мал, но ПДн завалены ниже плинтуса — риск внеплановых проверок.
+if (params.budgetPriority === "low" && (maturityMap["ПДн"] || 0) < 30) {
+    totalPenalty += 3; 
+}
+
+// 4. Осведомленность персонала: если сотрудники "не в теме", а процессы ПДн слабы — риск человеческой ошибки.
+if (params.staffAwareness === "low" && (maturityMap["ПДн"] || 0) < 40) {
+    totalPenalty += 2;
+}
+
+
+const selectedBlocks = Object.keys(generalBlockCounts).length;
+const completenessFactor = 0.6 + 0.4 * (selectedBlocks / 9);
+const successForecast = Math.max(
+  0,
+  parseFloat(((100 - totalPenalty) * completenessFactor).toFixed(1))
+);
+const explanationEl = document.getElementById("general-explanation");
+const scoreEl = document.getElementById("general-success-score");
+
+        
+
+
+function renderRiskMapAsTable() {}
+renderRiskMapAsTable();
+    }
+
+function toggleCollapse(headerElement) {
+  const content = headerElement.nextElementSibling;
+  const triangle = headerElement.querySelector(".triangle");
+
+  if (content.style.display === "none" || !content.style.display) {
+    content.style.display = "block";
+    const height = content.scrollHeight + "px";
+    content.style.maxHeight = "0";
+    content.style.overflow = "hidden";
+    content.style.transition = "max-height 0.4s ease, opacity 0.4s ease";
+    content.style.opacity = "0";
+    requestAnimationFrame(() => {
+      content.style.maxHeight = height;
+      content.style.opacity = "1";
+    });
+    if (triangle) {
+      triangle.style.transition = "transform 0.4s ease";
+      triangle.style.transform = "rotate(90deg)";
+    }
+  } else {
+    content.style.maxHeight = "0";
+    content.style.opacity = "0";
+    setTimeout(() => {
+      content.style.display = "none";
+    }, 400);
+    if (triangle) {
+      triangle.style.transition = "transform 0.4s ease";
+      triangle.style.transform = "rotate(0deg)";
+    }
+  }
+}
+            
+
+function downloadPDF() {}
+
+function downloadExcelFromRisks() {
+  if (!individualRisks || individualRisks.length === 0) {
+    alert("Реестр рисков отсутствует.");
+    return;
+  }
+  const risksForExcel = individualRisks.map(risk => {
+    const probability = risk.probability;
+    const impact = risk.impact;
+    const dangerScore = (impact * generalFilteredQuestions.length) + probability;
+    const maxDangerScore = (100 * generalFilteredQuestions.length) + 100;
+    const redThreshold = maxDangerScore * 0.4;
+    const yellowThreshold = maxDangerScore * 0.15;
+    let priorityLabel = "Низкий";
+    if (dangerScore > redThreshold) {
+      priorityLabel = "Высокий";
+    } else if (dangerScore > yellowThreshold) {
+      priorityLabel = "Средний";
+    }
+
+    return {
+      block: risk.block || "—",
+      riskText: risk.risk || "—",
+      probability: (probability ?? 0).toFixed(1) + "%",
+      impact: (impact ?? 0).toFixed(1) + "%",
+      priorityLabel,
+      dangerScore
+    };
+  });
+
+  risksForExcel.sort((a, b) => b.dangerScore - a.dangerScore);
+  const data = [["Блок", "Текст риска", "Вероятность", "Влияние", "Приоритет"]];
+  risksForExcel.forEach(risk => {
+    data.push([
+      risk.block,
+      risk.riskText,
+      risk.probability,
+      risk.impact,
+      risk.priorityLabel
+    ]);
+  });
+  const ws = XLSX.utils.aoa_to_sheet(data);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Реестр рисков");
+
+  const projectName = window.generalProjectName || "IZSOC";
+  const dateStr = new Date().toLocaleDateString("ru-RU").replace(/\./g, "-");
+  XLSX.writeFile(wb, `${projectName}_Реестр_рисков_${dateStr}.xlsx`);
+}
+
+function downloadRecommendations() {
+  if (!Array.isArray(actionPlan) || actionPlan.length === 0) {
+    alert("Рекомендации не найдены.");
+    return;
+  }
+
+  const recommendationsForExcel = actionPlan.map(item => {
+    const relatedRisk = individualRisks.find(risk => risk.id === item.id);
+    let dangerScore = 0;
+    let priorityLabel = "Низкий"; 
+
+    if (relatedRisk) {
+      const probability = relatedRisk.probability;
+      const impact = relatedRisk.impact;
+
+      dangerScore = (impact * generalFilteredQuestions.length) + probability;
+
+      const maxDangerScore = (100 * generalFilteredQuestions.length) + 100;
+      const redThreshold = maxDangerScore * 0.4;
+      const yellowThreshold = maxDangerScore * 0.15;
+
+      if (dangerScore > redThreshold) {
+        priorityLabel = "Высокий";
+      } else if (dangerScore > yellowThreshold) {
+        priorityLabel = "Средний";
+      }
+    }
+
+    const question = generalFilteredQuestions.find(q => q.id === item.id);
+    const effectText = question?.adjustedEffects?.[item.value] || "Ожидаемый эффект не найден";
+
+    return {
+      block: item.block || "",
+      recommendation: item.recommendation || "",
+      effectText,
+      priorityLabel,
+      dangerScore
+    };
+  });
+  recommendationsForExcel.sort((a, b) => b.dangerScore - a.dangerScore);
+
+  const headers = [
+    "Блок",
+    "Задача",
+    "Ожидаемый эффект",
+    "Приоритет"
+  ];
+
+  const data = [headers];
+  recommendationsForExcel.forEach(item => {
+    data.push([
+      item.block,
+      item.recommendation,
+      item.effectText,
+      item.priorityLabel
+    ]);
+  });
+
+  const ws = XLSX.utils.aoa_to_sheet(data);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Персональные рекомендации");
+
+  const projectName = window.generalProjectName || "IZSOC";
+  const dateStr = new Date().toLocaleDateString("ru-RU").replace(/\./g, "-");
+  XLSX.writeFile(wb, `${projectName}_Рекомендации_для_ИБ_${dateStr}.xlsx`);
+
+  function toPercent(val) {
+    return typeof val === "number" ? val.toFixed(1) + "%" : (val || "");
+  }
+}
+
+  </script>
+  </div>  
+  <div id="pdf-hidden-render" style="display: none;"></div>
+  <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const selectAllButton = document.getElementById('selectAllBlocks');
+            const checkboxContainer = document.getElementById('general-blockForm');
+
+            if (selectAllButton && checkboxContainer) {
+                selectAllButton.addEventListener('click', () => {
+                    const checkboxes = checkboxContainer.querySelectorAll('input[type="checkbox"]');
+                    const allChecked = Array.from(checkboxes).every(checkbox => checkbox.checked);
+                    const newState = !allChecked;
+                    
+                    checkboxes.forEach(checkbox => {
+                        checkbox.checked = newState;
+                    });
+
+                    selectAllButton.textContent = newState ? "Снять все" : "Выбрать все";
+                });
+            }
+        });
+    </script>
+</body>             
+</html>       
